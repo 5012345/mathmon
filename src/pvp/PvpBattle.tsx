@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { playSfx } from '../audio/sound';
 import { ATTR_COLOR, ATTR_UNIT, maxHp, type Verdict } from '../data/monsters';
 import { makeProblem, type Problem } from '../data/problems';
 import { grantExp, myParty, recordAnswer, setState, useGame } from '../game/store';
@@ -111,6 +112,17 @@ export default function PvpBattle() {
     setState((s) => ({ correctTotal: s.correctTotal + (correct ? 1 : 0), answeredTotal: s.answeredTotal + 1 }));
     be.matchSetRound(room, matchId, round, { correct, ms }).catch(() => {});
   };
+
+  // 라운드 결과가 뜰 때: 내 공격 소리, 이어서 상대 공격(반격) 소리
+  useEffect(() => {
+    if (!showLog || !me || !opp) return;
+    const mv = showLog.verdict[me.uid];
+    const ov = showLog.verdict[opp.uid];
+    if (mv && mv !== 'switch') playSfx(mv === 'wrong' ? 'weakHit' : 'hit');
+    const id = window.setTimeout(() => ov && ov !== 'switch' && playSfx('counter'), 550);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showLog]);
 
   // 제한 시간
   const questionOn = !!problem && problemRound === round && !iAnswered && answered?.round !== round && !st.finished && !showLog;

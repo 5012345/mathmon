@@ -22,6 +22,8 @@ export interface Settings {
   lite: boolean;
   flash: boolean; // 조우 점멸
   attrs: Attr[]; // 야생에서 나올 속성
+  music: boolean; // 배경음
+  sfx: boolean; // 효과음
 }
 
 export type Mode = 'field' | 'encounter' | 'battle' | 'arena' | 'pvp';
@@ -87,7 +89,7 @@ function fresh(): Saved {
     correctTotal: 0,
     answeredTotal: 0,
     tutorialStep: 0,
-    settings: { lite: false, flash: !reducedMotion, attrs: [...ATTRS] },
+    settings: { lite: false, flash: !reducedMotion, attrs: [...ATTRS], music: true, sfx: true },
     saveCode: randomCode(6),
     attrStats: {},
     pvpPlayed: 0,

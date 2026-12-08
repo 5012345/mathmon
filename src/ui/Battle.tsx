@@ -1,3 +1,4 @@
+import { playSfx } from '../audio/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ATTR_COLOR,
@@ -177,7 +178,11 @@ export default function Battle() {
 
   const startQuestion = () => {
     const level = tutorial ? 1 : GRADE[enemy.grade].difficulty;
-    const p = makeProblem(enemy.attr, level);
+    // 이전 버튼으로 돌아왔다가 다시 누르면 방금 문제와 다른 문제를 낸다
+    const same = (a: Problem, b: Problem | null) =>
+      !!b && a.question === b.question && [...a.choices].sort().join('|') === [...b.choices].sort().join('|');
+    let p = makeProblem(enemy.attr, level);
+    for (let t = 0; t < 10 && same(p, problem); t++) p = makeProblem(enemy.attr, level);
     setProblem(p);
     setPicked(null);
     setTimeLeft(TIMED_LIMIT);
@@ -192,6 +197,7 @@ export default function Battle() {
     const bonus = typeBonus(me.attr, enemy.attr);
     setPicked(choice);
     setPhase('feedback');
+    playSfx(correct ? 'hit' : 'weakHit');
     setQuestions((q) => q + 1);
     const nextHp = Math.max(0, enemyHp - dmg);
     setEnemyHp(nextHp);
@@ -238,6 +244,7 @@ export default function Battle() {
     setMessage(`${after ? `${after} ` : ''}${enemy.name}의 반격! ${josa(cur.name, '이', '가')} ${dmg} 데미지를 받았다.`);
     setMyHps((h) => h.map((v, i) => (i === idx ? hpNow : v)));
     setShakeMe((n) => n + 1);
+    playSfx('counter');
     float(`−${dmg}`, 'me', 'hit');
     setTimeout(() => {
       if (hpNow > 0) {
@@ -274,17 +281,20 @@ export default function Battle() {
     setPhase('throwing');
     setMessage(`수리 큐브를 던졌다! (포획 확률 ${Math.round(shownChance * 100)}%)`);
     setCubeAnim('fly');
+    playSfx('throw');
     const success = tutorial || Math.random() < chance;
     setTimeout(() => setCubeAnim('wobble'), 650);
     setTimeout(() => {
       setCubeAnim('none');
       if (success) {
+        playSfx('capture');
         addMonster(enemy.id, tutorial ? 1 : enemyLv);
         if (tutorial) setState({ tutorialStep: 5 });
         const note = awardWin();
         setPhase('caught');
         setMessage(`${josa(enemy.name, '을', '를')} 잡았다! (Lv.${tutorial ? 1 : enemyLv}) 도감에 등록됐어요.${note ? ` · ${note}` : ''}`);
       } else {
+        playSfx('escape');
         setPhase('escaped');
         setMessage(`앗, ${josa(enemy.name, '이', '가')} 수리 큐브에서 빠져나왔다!`);
         setTimeout(() => (enemyDown ? backToMenu() : enemyTurn()), 1400);
@@ -403,7 +413,14 @@ export default function Battle() {
                 {timed ? '전설 몬스터: 위쪽 시계가 00:00이 되면 오답으로 처리돼요' : '시간 제한 없음 · 차근차근 풀어 보세요'}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 content-start gap-3">
+              {/* 문제 풀기를 실수로 눌렀을 때: 턴을 쓰지 않고 메뉴로 돌아간다 */}
+              <button
+                onClick={() => backToMenu()}
+                className="col-span-2 min-h-11 justify-self-end rounded-2xl border-2 border-slate-400 bg-white px-4 text-base font-bold text-slate-700 active:translate-y-0.5"
+              >
+                ← 이전
+              </button>
               {problem.choices.map((c, i) => (
                 <button
                   key={i}

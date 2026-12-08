@@ -43,6 +43,12 @@
 - 친구 위치: src/net/session.ts (800ms, 이동 시만, 15초 하트비트), classes/{room}/pos/{uid}, ClassInfo.showOthers.
 - PvP 몬스터 변경: RoundEntry.switchTo, resolve.ts applySwitch.
 
+## 12월 8일 소리·도감 메모
+- 소리: `src/audio/sound.ts` (Web Audio 로 즉석 합성, 소리 파일 없음). 배경음 테마 grass/desert/volcano/sea/arena/battle/pvp, 효과음 hit/weakHit/counter/throw/capture/escape.
+- `src/audio/MusicDirector.tsx` 가 mode 와 플레이어 위치(0.5초마다)로 테마를 고른다. 설정 settings.music / settings.sfx 로 끌 수 있다. 첫 터치 때 소리 장치를 깨운다(태블릿 자동 재생 제한).
+- 전투 문제 화면의 '← 이전' 버튼: 턴을 쓰지 않고 메뉴로 돌아가며, 다시 풀면 방금과 다른 문제가 나온다(Battle.tsx startQuestion).
+- 도감: 잡은 몬스터를 누르면 아래에 설명 카드(디자인 설명, 사는 곳, 출제 단원, 능력치).
+
 ## 문제은행 메모
 - 방정식 속성 문제는 `src/data/equationBank.ts`(연산학습지 3단원 '방', scripts/build_eq_bank.py). tier basic/rare/legend 로 일반·희귀·전설을 따로 낸다.
 - 확률 속성 문제는 `src/data/probBank.ts`(연산학습지 8단원, scripts/build_prob_bank.py). 문제 난이도로 basic/rare/legend. 그림·표 `public/figs/prob/*.webp` (scripts/export_prob_figs.py). 확률 정답은 분수([a/b])가 많다. 이제 8속성 모두 문제은행을 쓰고 자동 생성기(build, ri)는 지웠다.

@@ -15,6 +15,7 @@ import { getState, setState, useGame } from './game/store';
 import { restoreFromCode, startSession } from './net/session';
 import ArenaLobby from './pvp/ArenaLobby';
 import PvpBattle from './pvp/PvpBattle';
+import MusicDirector from './audio/MusicDirector';
 
 const TeacherConsole = lazy(() => import('./teacher/TeacherConsole'));
 // 주소 예: ?room=ABCD (학생), ?teacher (교사). 미리보기처럼 ?가 전달되지 않는 곳에서는 #room-ABCD, #teacher
@@ -125,6 +126,7 @@ function Game() {
 
   return (
     <div className="relative h-full w-full">
+      <MusicDirector map={map} />
       <World map={map} quality={{ lite }} fpsRef={fpsRef} paused={mode === 'battle' || mode === 'pvp'} />
       {mode === 'field' && (
         <>

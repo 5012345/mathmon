@@ -55,6 +55,8 @@ export default function Settings({ onClose }: { onClose: () => void }) {
             </div>
           </div>
           <Toggle label="가벼운 모드" desc="해상도를 낮추고 그림자를 꺼서 느린 기기에서 부드럽게" on={settings.lite} onChange={(v) => set({ lite: v })} />
+          <Toggle label="배경음" desc="섬·바다 다리·전투·대전마다 다른 음악이 흘러요" on={settings.music} onChange={(v) => set({ music: v })} />
+          <Toggle label="효과음" desc="공격, 반격, 수리 큐브 소리" on={settings.sfx} onChange={(v) => set({ sfx: v })} />
           <Toggle label="화면 점멸 효과" desc="야생 몬스터를 만날 때 화면이 깜빡여요 (끄면 부드럽게 바뀜)" on={settings.flash} onChange={(v) => set({ flash: v })} />
 
           <div className="rounded-2xl border-2 border-slate-200 px-4 py-3">
