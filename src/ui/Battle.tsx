@@ -135,6 +135,8 @@ export default function Battle() {
   const [shakeEnemy, setShakeEnemy] = useState(0);
   const [shakeMe, setShakeMe] = useState(0);
   const [cubeAnim, setCubeAnim] = useState<'none' | 'fly' | 'wobble'>('none');
+  // '← 이전' 버튼은 전투마다 한 번만 쓸 수 있다
+  const [backUsed, setBackUsed] = useState(false);
   const floatKey = useRef(0);
   const enemyDown = enemyHp <= 0;
 
@@ -416,10 +418,17 @@ export default function Battle() {
             <div className="grid grid-cols-2 content-start gap-3">
               {/* 문제 풀기를 실수로 눌렀을 때: 턴을 쓰지 않고 메뉴로 돌아간다 */}
               <button
-                onClick={() => backToMenu()}
-                className="col-span-2 min-h-11 justify-self-end rounded-2xl border-2 border-slate-400 bg-white px-4 text-base font-bold text-slate-700 active:translate-y-0.5"
+                onClick={() => {
+                  if (backUsed) return;
+                  setBackUsed(true);
+                  backToMenu(`메뉴로 돌아왔어요. 이번 전투에서는 이전 버튼을 더 쓸 수 없어요. ${josa(me.name, '은', '는')} 무엇을 할까?`);
+                }}
+                disabled={backUsed}
+                className={`col-span-2 min-h-11 justify-self-end rounded-2xl border-2 px-4 text-base font-bold ${
+                  backUsed ? 'border-slate-200 bg-slate-100 text-slate-400' : 'border-slate-400 bg-white text-slate-700 active:translate-y-0.5'
+                }`}
               >
-                ← 이전
+                {backUsed ? '이전 (이번 전투에서 사용함)' : '← 이전 (전투당 1번)'}
               </button>
               {problem.choices.map((c, i) => (
                 <button
