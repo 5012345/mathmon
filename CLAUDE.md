@@ -1,0 +1,68 @@
+# 수학 몬스터 아일랜드 — 프로젝트 규칙
+
+중학교 2학년 수학 수업용 몬스터 수집 웹게임. 학생 약 30명이 갤럭시탭 S10 FE+로 QR을 찍고 접속한다.
+교사 콘솔은 전자칠판에 띄운다. 계획서: "수학 몬스터 아일랜드 개발 계획서" (Claude 문서).
+
+## 바뀌지 않는 규칙
+
+- 학생은 회원가입·설치 없이 QR로 접속한다. Firebase **익명 로그인**을 반드시 쓴다.
+- 몬스터는 모두 오리지널. 기존 게임(포켓몬 등)의 캐릭터, 이름, 그림, UI를 쓰거나 닮게 만들지 않는다.
+- 문제와 몬스터 디자인은 중학교 2학년까지 배운 개념만 쓴다 (루트, 이차함수 등 금지).
+- 게임 전체 다운로드 10MB 이하, 태블릿에서 초당 30프레임 이상.
+- 화면 점멸은 1초에 3번을 넘지 않고, 설정에서 끌 수 있어야 한다.
+- 터치 대상은 최소 44px, 글자는 본문 16px 이상.
+
+## 기술
+
+- Vite + React 19 + TypeScript (strict)
+- 3D 섬: Three.js + @react-three/fiber, 직교 카메라 iso 뷰, 로우폴리
+- UI: Tailwind CSS v4
+- 데이터: `src/data/monsters.ts` 하나에 몬스터 29종, 속성 상성, 등급 수치, 전투 공식
+- 서버: Firebase (Spark 무료 요금제, 동시 연결 100 한도) — 3단계부터
+
+## 2단계 구조 메모
+
+- 게임 상태: `src/game/store.ts` (기기 localStorage + `src/net/session.ts`가 Firebase `saves/{이어하기 코드}`에 저장)
+- 서버: `src/net/backend.ts` — Firebase 설정이 없으면 같은 브라우저 탭끼리만 연결되는 데모 모드
+- 교사 콘솔: `?teacher` (또는 `#teacher`), 학생 접속: `?room=ABCD` (또는 `#room-ABCD`)
+- 학생 이름은 학번 대신 `src/data/names.ts`의 영어식 이름을 자동 지정 (같은 반에 겹치면 다른 이름)
+- 문제 생성기: `src/data/problems.ts` (8속성 × 난이도 3, 분수는 `[a/b]`, 순환마디는 숫자 뒤 U+0307)
+- 몬스터 그림: AI 그림이 생기면 `public/monsters/<id>.webp`에 넣고 `src/ui/MonsterSprite.tsx`의 `ART_READY`에 id 추가
+
+## 4단계 구조 메모
+
+- 대전 판정: `src/pvp/resolve.ts` — 서버가 판정하지 않고, 두 기기가 같은 대전 기록으로 같은 결과를 계산한다
+- 짝 맞추기: 대기열에 들어온 순서대로 1-2번, 3-4번 … (대전 id = 두 uid + 먼저 들어온 시각)
+- 대전 기록: `classes/{room}/arena/matches/{id}` 아래 학생별 칸(players/{uid}, rounds/rN/{uid})에만 쓴다
+- 라운드 난이도: 1~2라운드 1단계, 3~4라운드 2단계, 그 뒤 3단계 · 보상: 승리 수리 큐브 +3, 참가 +1
+
+## 12월 7일 구조 메모
+- 레벨: src/data/monsters.ts (levelFactor, expToNext, expForWin, maxHp/attackDamage/counterDamage의 lv 인자). Owned에 lv/exp.
+- 팀: store.party(uid 3개, 종류 중복 불가), fixParty/setParty/myParty. TEAM_SIZE=3, ARENA_MIN_KINDS=5(종류 수).
+- 섬: src/game/map.ts ISLANDS(초록 0,0 / 노랑 40,-40 / 회색 -40,-40 / 아레나 0,-42). 화면 오른쪽 = 월드 (+x,-z), 화면 위 = (-x,-z). 섬별 출현 속성은 ISLANDS.attrs.
+- 친구 위치: src/net/session.ts (800ms, 이동 시만, 15초 하트비트), classes/{room}/pos/{uid}, ClassInfo.showOthers.
+- PvP 몬스터 변경: RoundEntry.switchTo, resolve.ts applySwitch.
+
+## 문제은행 메모
+- 방정식 속성 문제는 `src/data/equationBank.ts`(연산학습지 3단원 '방', scripts/build_eq_bank.py). tier basic/rare/legend 로 일반·희귀·전설을 따로 낸다.
+- 확률 속성 문제는 `src/data/probBank.ts`(연산학습지 8단원, scripts/build_prob_bank.py). 문제 난이도로 basic/rare/legend. 그림·표 `public/figs/prob/*.webp` (scripts/export_prob_figs.py). 확률 정답은 분수([a/b])가 많다. 이제 8속성 모두 문제은행을 쓰고 자동 생성기(build, ri)는 지웠다.
+- 사각형 속성 문제는 `src/data/quadBank.ts`(연산학습지 6단원, scripts/build_quad_bank.py). 문제 난이도로 basic/rare/legend 를 나눴다(쪽 기준 아님). 그림 `public/figs/quad/*.webp` (scripts/export_quad_figs.py). 학습지 원본에 6.2의 35~39번은 없다.
+- 삼각형 속성 문제는 `src/data/triangleBank.ts`(연산학습지 5단원_2, scripts/build_tri_bank.py). basic = 1·2·7·8·9쪽, adv = 나머지. 도형 그림은 학습지에서 잘라 낸 `public/figs/tri/*.webp` (scripts/export_tri_figs.py), Figure 타입 `{type:'img', src}`.
+- 함수 속성 문제는 `src/data/functionBank.ts`(연산학습지 4단원, scripts/build_func_bank.py). 새 문제은행은 BankItem 형식으로 만들고 problems.ts 의 bankProblem 으로 연결. 그림은 fig {type:'svg'} 또는 {type:'numberline'}.
+- 부등식 속성 문제는 `src/data/inequalityBank.ts`(연산학습지 3단원, 자동 생성: scripts/build_ineq_bank.py). 그림은 Problem.fig → FigureBox(작게, 누르면 팝업, 다시 누르면 닫힘). 보기가 ①~④ 그림 번호인 문제는 fixed(섞지 않음).
+- 일차식 속성 문제는 `src/data/linearBank.ts`(연산학습지 2단원 350문항, 자동 생성). 고칠 때는 `scripts/build_linear_bank.py`의 원자료를 고치고 다시 실행. 일반=1·3·6쪽(tier basic), 희귀·전설=나머지(adv).
+- 수 속성 문제는 `src/data/numberBank.ts`(동아출판 연산학습지 1단원 68문항)에서만 낸다. 일반=순환마디·점 찍기, 희귀=분수→순환소수·10의 거듭제곱, 전설=순환소수→분수. 정답·오답은 원자료에서 계산.
+- 다음에 도형 문제를 넣을 때: 도형 그림은 문제 상자 크기(화면 높이 약 1/3)에 맞춰 줄여서 보여 주고, 그림을 누르면 화면 가운데 팝업으로 크게 보이게 한다(사용자 요청).
+
+## 작업 방식
+
+- 한 번에 한 기능만 만든다.
+- 끝낼 때마다 `npm run build`(타입 검사 포함)가 통과해야 한다.
+- 수치(상성 +3, 등급 0/+3/+6, 반격 기본 데미지 = 상대 공격력의 절반, 포획률 등)는 초안이다. 시뮬레이션에서 문제가 생기면 `monsters.ts`에서만 고친다.
+
+## 개발 단계
+
+1. 준비: 프로젝트 뼈대, 섬 탐험 (완료)
+2. 혼자 하기: 야생 몬스터 발견 연출, 2D 수학 전투, 수리 큐브 포획, 튜토리얼, 아레나 입장 조건(몬스터 5마리 이상) (완료)
+3. 도감과 콘솔: 익명 로그인·저장(이어하기 코드), 영어식 이름 자동 지정, 교사 콘솔, QR (완료)
+4. PvP 아레나: 대기열, 동시 풀이 턴제 대전(먼저 정답 120%) (완료)

@@ -1,0 +1,83 @@
+{
+  "rules": {
+    "classes": {
+      "$room": {
+        ".read": "auth != null",
+        "info": {
+          ".write": "auth != null && (!data.exists() || data.child('teacher').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['teacher', 'attrs', 'arenaOpen'])"
+        },
+        "students": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('classes').child($room).child('info').exists()"
+          }
+        },
+        "arena": {
+          "queue": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid"
+            }
+          },
+          "matches": {
+            "$mid": {
+              "players": {
+                "$uid": {
+                  ".write": "auth != null && auth.uid === $uid && $mid.contains(auth.uid)"
+                }
+              },
+              "rounds": {
+                "$r": {
+                  "$uid": {
+                    ".write": "auth != null && auth.uid === $uid && $mid.contains(auth.uid)"
+                  }
+                }
+              },
+              "status": {
+                ".write": "auth != null && $mid.contains(auth.uid)"
+              },
+              "createdAt": {
+                ".write": "auth != null && $mid.contains(auth.uid)"
+              }
+            }
+          },
+          "results": {
+            "$rid": {
+              ".write": "auth != null && !data.exists()"
+            }
+          }
+        },
+        "pos": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['x','z','n','t']) || !newData.exists()"
+          }
+        }
+      }
+    },
+    "saves": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "$code.length === 6 && newData.hasChildren(['version', 'saveCode'])"
+      }
+    },
+    "nettest": {
+      "$room": {
+        ".read": "auth != null",
+        "devices": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "ping": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "control": {
+          ".write": "auth != null"
+        }
+      }
+    }
+  }
+}

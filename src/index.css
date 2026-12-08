@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* 미리보기 창(어두운 테마)이나 기기 다크 모드에서도 글자가 흰색으로 바뀌지 않게 고정 */
+:root {
+  color-scheme: light;
+}
+body {
+  color: #0f172a;
+  background: #0f172a;
+}
+
+@theme {
+  --font-game: "Jua", "Noto Sans KR", system-ui, sans-serif;
+}
+
+@keyframes flash3 {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.95; }
+}
+@keyframes fadeWhite {
+  0% { opacity: 0; }
+  100% { opacity: 0.95; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(9px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
+}
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-16deg); }
+  75% { transform: rotate(16deg); }
+}
+@keyframes throwCube {
+  0% { transform: translate(-38vw, 34vh) scale(0.6) rotate(0); }
+  100% { transform: translate(0, 0) scale(1) rotate(540deg); }
+}
+@keyframes shrinkIn {
+  to { opacity: 0; transform: scale(0.1); }
+}
+@keyframes bannerDrop {
+  0% { opacity: 0; transform: translateY(-16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.anim-shake { animation: shake 0.45s ease-in-out; }
+.anim-pop { animation: popIn 0.35s ease-out both; }
+.anim-banner { animation: bannerDrop 0.25s ease-out both; }
+.anim-bob { animation: bob 2.4s ease-in-out infinite; }
+.anim-wobble { animation: wobble 0.5s ease-in-out 3; }
+.anim-shrink { animation: shrinkIn 0.35s ease-in forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-shake, .anim-bob, .anim-wobble { animation: none; }
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #9fd8f5;
+  font-family: "Noto Sans KR", system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  overscroll-behavior: none;
+}
