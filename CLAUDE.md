@@ -54,6 +54,10 @@
 - 수 속성 문제는 `src/data/numberBank.ts`(동아출판 연산학습지 1단원 68문항)에서만 낸다. 일반=순환마디·점 찍기, 희귀=분수→순환소수·10의 거듭제곱, 전설=순환소수→분수. 정답·오답은 원자료에서 계산.
 - 다음에 도형 문제를 넣을 때: 도형 그림은 문제 상자 크기(화면 높이 약 1/3)에 맞춰 줄여서 보여 주고, 그림을 누르면 화면 가운데 팝업으로 크게 보이게 한다(사용자 요청).
 
+## 배포
+- GitHub `5012345/mathmon` 의 main 에 올리면 GitHub Actions(.github/workflows/firebase-hosting-merge.yml)가 빌드해서 Firebase Hosting `mathmon-edc1c` 에 배포한다. 주소: https://mathmon-edc1c.web.app (교사: `?teacher`)
+- 시크릿 FIREBASE_SERVICE_ACCOUNT_MATHMON_EDC1C (firebase init hosting:github 로 등록). Realtime DB 는 asia-southeast1, 규칙은 database.rules.json 과 같게 콘솔에 게시함(규칙을 바꾸면 콘솔에도 다시 게시하거나 `firebase deploy --only database`).
+
 ## 작업 방식
 
 - 한 번에 한 기능만 만든다.
