@@ -49,6 +49,11 @@
 - 전투 문제 화면의 '← 이전' 버튼(전투당 1번, backUsed): 턴을 쓰지 않고 메뉴로 돌아가며, 다시 풀면 방금과 다른 문제가 나온다(Battle.tsx startQuestion).
 - 도감: 잡은 몬스터를 누르면 아래에 설명 카드(디자인 설명, 사는 곳, 출제 단원, 능력치).
 
+## 12월 9일 방어·속도 메모
+- 방어: defenseFactor = 1 + (30 − 방어)/100 (받는 데미지에 곱함). 속도: speedFactor = 1 + min(0.4, max(0, (내 속도 − 상대 속도) × 0.02)) (공격하는 쪽이 빠를 때만). 기본 능력치(레벨 미반영)로 계산.
+- attackDamage·counterDamage 둘 다 적용 → 야생 전투와 PvP(resolve.ts) 모두 반영. 정답이 빗나가는 확률 요소는 넣지 않았다(PvP 두 기기 판정 일치, 정답은 언제나 맞음).
+- 시뮬레이션: `node --experimental-strip-types scripts/sim/balance.ts` — 같은 등급 1:1 승률이 20~82% → 42~62%로 좁혀짐. 이때 능력치 13종을 조정(등급 합계 유지).
+
 ## 문제은행 메모
 - 방정식 속성 문제는 `src/data/equationBank.ts`(연산학습지 3단원 '방', scripts/build_eq_bank.py). tier basic/rare/legend 로 일반·희귀·전설을 따로 낸다.
 - 확률 속성 문제는 `src/data/probBank.ts`(연산학습지 8단원, scripts/build_prob_bank.py). 문제 난이도로 basic/rare/legend. 그림·표 `public/figs/prob/*.webp` (scripts/export_prob_figs.py). 확률 정답은 분수([a/b])가 많다. 이제 8속성 모두 문제은행을 쓰고 자동 생성기(build, ri)는 지웠다.
@@ -68,7 +73,7 @@
 
 - 한 번에 한 기능만 만든다.
 - 끝낼 때마다 `npm run build`(타입 검사 포함)가 통과해야 한다.
-- 수치(상성 +3, 등급 0/+3/+6, 반격 기본 데미지 = 상대 공격력의 절반, 포획률 등)는 초안이다. 시뮬레이션에서 문제가 생기면 `monsters.ts`에서만 고친다.
+- 수치(상성 +3, 등급 0/+3/+6, 반격 기본 데미지 = 상대 공격력의 절반, 방어·속도 배율, 포획률 등)는 초안이다. 시뮬레이션에서 문제가 생기면 `monsters.ts`에서만 고친다.
 
 ## 개발 단계
 

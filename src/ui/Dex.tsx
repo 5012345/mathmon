@@ -125,6 +125,9 @@ function MonsterInfo({ m, n, lv, onClose }: { m: Monster; n: number; lv: number;
           {stat('공격', m.stats.atk)}
           {stat('방어', m.stats.def)}
           {stat('속도', m.stats.spd)}
+          <p className="mt-1 text-xs leading-snug text-slate-500">
+            공격: 주는 데미지 · 방어: 30보다 10 높을 때마다 받는 데미지 10% 감소 · 속도: 상대보다 빠르면 1 차이마다 데미지 2% 증가(최대 40%)
+          </p>
         </div>
         <button onClick={onClose} className="min-h-11 rounded-2xl border-2 border-slate-400 bg-white px-4 font-bold text-slate-700">
           닫기

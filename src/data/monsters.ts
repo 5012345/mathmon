@@ -128,17 +128,25 @@ export function expForWin(enemy: Monster, enemyLv = 1): number {
 /** 전투용 최대 체력: 능력치 체력의 3배 (레벨 반영) */
 export const maxHp = (m: Monster, lv = 1): number => Math.round(m.stats.hp * 3 * levelFactor(lv));
 
-/** 내 공격 = (기본 공격력 + 상성 추가 + 등급 추가) × 판정 배율. 공격력은 레벨 반영 */
+// ---- 방어·속도 (12월 9일 시뮬레이션: scripts/sim/balance.ts) ----
+/** 방어: 30이 기준. 10 높을 때마다 받는 데미지 10% 감소, 10 낮을 때마다 10% 증가 (방어 55 → 75%, 15 → 115%) */
+export const DEF_BASE = 30;
+export const defenseFactor = (defender: Monster): number => 1 + (DEF_BASE - defender.stats.def) / 100;
+/** 속도: 상대보다 빠르면 속도 차 1마다 공격 데미지 2% 증가, 최대 40%. 느리면 변화 없음 (정답은 언제나 맞는다) */
+export const speedFactor = (attacker: Monster, defender: Monster): number =>
+  1 + Math.min(0.4, Math.max(0, (attacker.stats.spd - defender.stats.spd) * 0.02));
+
+/** 내 공격 = (기본 공격력 + 상성 추가 + 등급 추가) × 판정 배율 × 상대 방어 × 속도. 공격력은 레벨 반영 */
 export function attackDamage(attacker: Monster, defender: Monster, verdict: Verdict, atkLv = 1): number {
   if (verdict === 'switch') return 0;
   const raw = attacker.stats.atk * levelFactor(atkLv) + typeBonus(attacker.attr, defender.attr) + GRADE[attacker.grade].bonus;
-  return Math.max(1, Math.round(raw * VERDICT_RATE[verdict]));
+  return Math.max(1, Math.round(raw * VERDICT_RATE[verdict] * defenseFactor(defender) * speedFactor(attacker, defender)));
 }
 
-/** 상대 몬스터의 반격 = 기본 데미지(공격력의 절반, 레벨 반영) + 상성 추가 + 등급 추가 */
+/** 상대 몬스터의 반격 = (기본 데미지(공격력의 절반, 레벨 반영) + 상성 추가 + 등급 추가) × 내 방어 × 속도 */
 export function counterDamage(enemy: Monster, me: Monster, enemyLv = 1): number {
   const base = Math.round(enemy.stats.atk * levelFactor(enemyLv) * 0.5);
-  return Math.max(1, base + typeBonus(enemy.attr, me.attr) + GRADE[enemy.grade].bonus);
+  return Math.max(1, Math.round((base + typeBonus(enemy.attr, me.attr) + GRADE[enemy.grade].bonus) * defenseFactor(me) * speedFactor(enemy, me)));
 }
 
 /**
@@ -167,42 +175,42 @@ const mk = (
 ): Monster => ({ id, name, attr, grade, design, stats: { hp, atk, def, spd } });
 
 export const MONSTERS: Monster[] = [
-  mk('dodori', '도돌이', '수', '일반', '등껍질 나선을 따라 0.333…의 3이 끝없이 도는 달팽이', 30, 20, 30, 20),
+  mk('dodori', '도돌이', '수', '일반', '등껍질 나선을 따라 0.333…의 3이 끝없이 도는 달팽이', 32, 21, 27, 20),
   mk('cyclesnake', '순환뱀', '수', '희귀', '몸 마디마다 142857이 반복되고, 꼬리를 물어 고리를 만드는 뱀', 30, 40, 25, 35),
   mk('cycleseahorse', '순환해마', '수', '전설', '감긴 꼬리가 순환마디를 그리고, 머리 위 두 점이 별처럼 빛나는 해마', 40, 45, 35, 40),
   mk('ringtree', '나이테거목', '수', '전설', '나이테가 소용돌이치는 숲의 고목 정령. 가지마다 0.333…, 1.2323… 같은 순환소수 열매가 열린다', 55, 40, 50, 15),
 
-  mk('likelotus', '동류연꽃', '일차식', '일반', '꽃잎에는 x항만 모이고, 연잎에는 아직 정리되지 않은 여러 항이 섞여 있는 연꽃(동류항 분류)', 30, 20, 30, 20),
-  mk('bracketcrab', '괄호게', '일차식', '일반', '집게발이 괄호 모양인 게. 집게를 벌리면 안의 수가 밖으로 퍼진다(분배법칙)', 25, 25, 35, 15),
-  mk('gatherbee', '모음벌', '일차식', '희귀', '같은 문자를 단 벌떼. 같은 문자끼리 만나면 한 마리로 합쳐진다(동류항)', 25, 35, 20, 50),
+  mk('likelotus', '동류연꽃', '일차식', '일반', '꽃잎에는 x항만 모이고, 연잎에는 아직 정리되지 않은 여러 항이 섞여 있는 연꽃(동류항 분류)', 32, 21, 27, 20),
+  mk('bracketcrab', '괄호게', '일차식', '일반', '집게발이 괄호 모양인 게. 집게를 벌리면 안의 수가 밖으로 퍼진다(분배법칙)', 27, 26, 32, 15),
+  mk('gatherbee', '모음벌', '일차식', '희귀', '같은 문자를 단 벌떼. 같은 문자끼리 만나면 한 마리로 합쳐진다(동류항)', 30, 35, 20, 45),
   mk('expandgolem', '전개골렘', '일차식', '전설', '괄호 모양 갑옷을 풀면 팔이 여러 개로 펼쳐지는 돌 거인', 50, 45, 50, 15),
 
-  mk('mijimong', '미지몽', '방정식', '일반', '이마에 x 표시가 있는 유령. 늘 둘이 짝지어 다닌다', 25, 30, 15, 30),
+  mk('mijimong', '미지몽', '방정식', '일반', '이마에 x 표시가 있는 유령. 늘 둘이 짝지어 다닌다', 28, 24, 18, 30),
   mk('eraseraccoon', '소거너구리', '방정식', '희귀', '지우개 같은 꼬리로 같은 항을 쓱 지우는 너구리(가감법)', 35, 35, 30, 30),
-  mk('twineagle', '쌍식수리', '방정식', '전설', '두 머리가 각각 식 하나를 맡고, 두 시선이 만나는 곳이 해인 독수리', 35, 50, 30, 45),
+  mk('twineagle', '쌍식수리', '방정식', '전설', '두 머리가 각각 식 하나를 맡고, 두 시선이 만나는 곳이 해인 독수리', 38, 50, 30, 42),
 
-  mk('angsparrow', '꺽쇠참새', '부등식', '일반', '부리가 > 모양인 참새. 더 큰 쪽으로만 날아간다', 20, 25, 15, 40),
-  mk('anggator', '꺽쇠악어', '부등식', '희귀', '입이 > 모양으로 벌어지는 악어. 항상 더 큰 쪽을 향해 입을 벌린다', 35, 45, 35, 15),
+  mk('angsparrow', '꺽쇠참새', '부등식', '일반', '부리가 > 모양인 참새. 더 큰 쪽으로만 날아간다', 22, 25, 15, 38),
+  mk('anggator', '꺽쇠악어', '부등식', '희귀', '입이 > 모양으로 벌어지는 악어. 항상 더 큰 쪽을 향해 입을 벌린다', 35, 42, 35, 18),
   mk('ineqscorpion', '부등전갈', '부등식', '희귀', '두 집게와 꼬리 끝이 부등호로 빛나는 사막 전갈. 더 큰 쪽을 향해 집게를 겨눈다', 30, 45, 35, 20),
   mk('flytrap', '부등호파리지옥', '부등식', '전설', '>, < 모양으로 벌린 입이 셋인 파리지옥. 땅에 그려진 수직선 위에서 해의 범위를 지킨다', 45, 50, 45, 20),
   mk('rangewhale', '범위고래', '부등식', '전설', '등에 수직선이 그려진 고래. 해의 범위만큼 물줄기를 칠하듯 뿜는다', 55, 40, 45, 20),
 
   mk('slopree', '기울달팽이', '함수', '일반', '직각삼각형 등껍질의 빗변 기울기가 항상 일정한 달팽이', 35, 20, 30, 15),
-  mk('interceptmole', '절편두더지', '함수', '희귀', 'x축, y축과 만나는 자리에서만 튀어나오는 두더지', 30, 35, 40, 25),
+  mk('interceptmole', '절편두더지', '함수', '희귀', 'x축, y축과 만나는 자리에서만 튀어나오는 두더지', 32, 35, 36, 27),
   mk('gridwyvern', '좌표비룡', '함수', '전설', '날개가 좌표평면 격자이고, 일직선으로만 날아가는 용', 40, 50, 25, 45),
 
   mk('isorabbit', '이등토끼', '삼각형', '일반', '두 귀 길이가 같아 얼굴이 이등변삼각형인 토끼', 25, 25, 15, 35),
   mk('tridol', '삼각돌이', '삼각형', '희귀', '세 내각의 합이 언제나 180°라 균형을 잃지 않는 바위', 40, 30, 45, 15),
   mk('centerowl', '외내심부엉이', '삼각형', '전설', '삼각형 몸 안팎으로 외접원과 내접원 고리를 두른 부엉이(외심과 내심)', 40, 45, 40, 35),
 
-  mk('rhombutterfly', '마름모나비', '사각형', '일반', '날개 네 장이 모두 마름모인 나비', 20, 25, 20, 35),
-  mk('paraturtle', '평행거북', '사각형', '희귀', '등껍질이 평행사변형 타일로 이어진 거북. 마주 보는 변끼리 색이 같다', 40, 25, 50, 15),
-  mk('squarefort', '네모성채', '사각형', '전설', '평행·직각·같은 변을 모두 갖춘 정사각형 성벽이 걷는 수호자', 55, 35, 55, 15),
+  mk('rhombutterfly', '마름모나비', '사각형', '일반', '날개 네 장이 모두 마름모인 나비', 23, 25, 20, 32),
+  mk('paraturtle', '평행거북', '사각형', '희귀', '등껍질이 평행사변형 타일로 이어진 거북. 마주 보는 변끼리 색이 같다', 42, 28, 42, 18),
+  mk('squarefort', '네모성채', '사각형', '전설', '평행·직각·같은 변을 모두 갖춘 정사각형 성벽이 걷는 수호자', 55, 38, 52, 15),
 
   mk('flipsquirrel', '홀짝람쥐', '확률', '일반', '색이 다른 두 꼬리를 가진 다람쥐. 동전을 모아 홀짝 맞히기 놀이를 즐긴다', 25, 25, 20, 30),
   mk('lotoctopus', '제비문어', '확률', '희귀', '다리마다 제비뽑기 막대를 든 문어. 매번 다른 다리로 공격한다', 35, 35, 30, 30),
   mk('magicfox', '마술여우', '확률', '희귀', '주머니를 멘 늙은 여우 마술사. 3, 7, 8 숫자 카드로 만들 수 있는 경우를 세며 속임수를 꾸민다', 30, 35, 25, 40),
-  mk('dicecat', '주사위냥', '확률', '전설', '몸이 주사위인 고양이. 몸의 눈이 매번 다르게 바뀐다', 30, 50, 25, 55),
+  mk('dicecat', '주사위냥', '확률', '전설', '몸이 주사위인 고양이. 몸의 눈이 매번 다르게 바뀐다', 36, 48, 26, 50),
 ];
 
 export const STARTER_ID = 'dodori';
