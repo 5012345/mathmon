@@ -42,6 +42,7 @@
 - 섬: src/game/map.ts ISLANDS(초록 0,0 / 노랑 40,-40 / 회색 -40,-40 / 아레나 0,-42). 화면 오른쪽 = 월드 (+x,-z), 화면 위 = (-x,-z). 섬별 출현 속성은 ISLANDS.attrs.
 - 친구 위치: src/net/session.ts (800ms, 이동 시만, 15초 하트비트), classes/{room}/pos/{uid}, ClassInfo.showOthers.
 - PvP 몬스터 변경: RoundEntry.switchTo, resolve.ts applySwitch.
+- PvP 레벨 보정(12/9): 대전은 모두 Lv.1 기준으로 계산, 팀 평균 레벨이 높은 쪽만 차 1마다 공격력·체력 +1%, 최대 +2% (monsters.ts pvpLevel, Side.blv). 목표: 레벨 차가 아무리 커도 높은 쪽 승률 66% 이하 (scripts/sim/pvplevel.ts: 1:1 최대 약 56%, 3:3 최대 약 63%). 야생 전투는 레벨당 10% 그대로.
 
 ## 12월 8일 소리·도감 메모
 - 소리: `src/audio/sound.ts` (Web Audio 로 즉석 합성, 소리 파일 없음). 배경음 테마 grass/desert/volcano/sea/arena/battle/pvp, 효과음 hit/weakHit/counter/throw/capture/escape.

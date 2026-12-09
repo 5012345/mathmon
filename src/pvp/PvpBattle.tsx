@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSfx } from '../audio/sound';
-import { ATTR_COLOR, ATTR_UNIT, maxHp, type Verdict } from '../data/monsters';
+import { ATTR_COLOR, ATTR_UNIT, levelFactor, maxHp, type Verdict } from '../data/monsters';
 import { makeProblem, type Problem } from '../data/problems';
 import { grantExp, myParty, recordAnswer, setState, useGame } from '../game/store';
 import { sessionBackend } from '../net/session';
@@ -217,7 +217,8 @@ export default function PvpBattle() {
       <div className="relative min-h-0 flex-1">
         <div className="absolute left-4 top-4 sm:left-8 sm:top-6">
           <InfoCard m={oppMon} hp={oppHp} max={opp.max[oppI] ?? maxHp(oppMon)} lv={opp.lv[oppI]} />
-          <div className="mt-1 rounded-full bg-white/80 px-3 py-0.5 text-sm font-bold text-slate-700">{opp.name}</div>
+          <div className="mt-1 rounded-full bg-white/80 px-3 py-0.5 text-base font-bold text-slate-700">{opp.name}</div>
+          <LevelBonus side={opp} />
           <TeamDots side={opp} />
         </div>
         <div className="absolute right-[6%] top-[6%] flex flex-col items-center">
@@ -234,6 +235,7 @@ export default function PvpBattle() {
         </div>
         <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-8">
           <InfoCard m={myMon} hp={myHp} max={me.max[myI] ?? maxHp(myMon)} lv={me.lv[myI]} mine />
+          <LevelBonus side={me} />
           <TeamDots side={me} />
         </div>
         <div className="absolute left-1/2 top-3 flex -translate-x-1/2 flex-col items-center gap-1.5">
@@ -330,3 +332,10 @@ export default function PvpBattle() {
   );
 }
 
+
+/** 팀 평균 레벨이 높은 쪽에만 보이는 PvP 레벨 보너스 (공격력·체력 +1~2%) */
+function LevelBonus({ side }: { side: Side }) {
+  const pct = Math.round((levelFactor(side.blv) - 1) * 100);
+  if (pct <= 0) return null;
+  return <div className="mt-1 w-fit rounded-full bg-amber-400/90 px-3 py-0.5 text-base font-bold text-amber-950">레벨 보너스 +{pct}%</div>;
+}

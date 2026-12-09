@@ -126,6 +126,17 @@ export function expForWin(enemy: Monster, enemyLv = 1): number {
 }
 
 /** 전투용 최대 체력: 능력치 체력의 3배 (레벨 반영) */
+/**
+ * PvP 레벨 보정: 대전에서는 모든 몬스터를 Lv.1 기준으로 계산하고,
+ * 팀 평균 레벨이 높은 쪽만 레벨 차 1마다 공격력·체력 +1%, 최대 +2%.
+ * (시뮬레이션: 레벨 차가 아무리 커도 높은 쪽 승률 1:1 최대 약 56%, 3:3 최대 약 63% — 목표 66% 이하)
+ */
+export const PVP_LEVEL_STEP = 0.01;
+export const PVP_LEVEL_MAX = 0.02;
+/** 대전 계산에 쓰는 레벨 (levelFactor 가 1 + 보너스가 되도록 소수 레벨로 돌려준다) */
+export const pvpLevel = (myAvg: number, oppAvg: number): number =>
+  1 + Math.min(PVP_LEVEL_MAX, Math.max(0, myAvg - oppAvg) * PVP_LEVEL_STEP) / 0.1;
+
 export const maxHp = (m: Monster, lv = 1): number => Math.round(m.stats.hp * 3 * levelFactor(lv));
 
 // ---- 방어·속도 (12월 9일 시뮬레이션: scripts/sim/balance.ts) ----

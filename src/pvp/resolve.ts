@@ -6,9 +6,9 @@
 //   오답·시간 초과: 50%
 // 두 공격은 동시에 들어간다. 몬스터 3마리가 모두 쓰러지면 진다. 동시에 모두 쓰러지면 무승부.
 // 문제 대신 '몬스터 변경'을 고르면 그 라운드는 공격하지 않고 몬스터만 바뀐다 (상대 공격은 새 몬스터가 받는다).
-// 공격력·체력은 몬스터 레벨을 반영한다.
+// 레벨: 모두 Lv.1 기준으로 계산하고, 팀 평균 레벨이 높은 쪽만 차 1마다 +1%, 최대 +2% (monsters.ts pvpLevel).
 
-import { attackDamage, maxHp, monsterById, type Monster, type Verdict } from '../data/monsters';
+import { attackDamage, maxHp, monsterById, pvpLevel, type Monster, type Verdict } from '../data/monsters';
 import type { MatchDoc, TeamSlot } from '../net/backend';
 
 export const TEAM_SIZE = 3;
@@ -20,7 +20,8 @@ export interface Side {
   uid: string;
   name: string;
   team: Monster[];
-  lv: number[];
+  lv: number[]; // 실제 레벨 (화면 표시용)
+  blv: number; // 대전 계산용 레벨 (pvpLevel)
   hp: number[];
   max: number[];
   active: number; // 지금 싸우는 몬스터 번호 (팀 길이와 같으면 모두 쓰러짐)
@@ -60,9 +61,15 @@ export function resolveMatch(doc: MatchDoc | null): MatchState {
       .slice(0, TEAM_SIZE);
     const team = slots.map((t) => t.m);
     const lv = slots.map((t) => t.lv);
-    const max = slots.map((t) => maxHp(t.m, t.lv));
-    return { uid, name: players[uid].name, team, lv, hp: [...max], max, active: 0 };
+    return { uid, name: players[uid].name, team, lv, blv: 1, hp: [] as number[], max: [] as number[], active: 0 };
   });
+  const avg = (s: Side) => (s.lv.length ? s.lv.reduce((a, b) => a + b, 0) / s.lv.length : 1);
+  for (const s of sides) {
+    const opp = sides.find((o) => o !== s);
+    s.blv = opp ? pvpLevel(avg(s), avg(opp)) : 1;
+    s.max = s.team.map((m) => maxHp(m, s.blv));
+    s.hp = [...s.max];
+  }
   const state: MatchState = { ready: sides.length === 2 && sides.every((s) => s.team.length > 0), sides, round: 1, logs: [], finished: false, winner: null, forfeit: false };
   if (!state.ready) return state;
 
@@ -101,8 +108,8 @@ export function resolveMatch(doc: MatchDoc | null): MatchState {
 
     const monA = A.team[A.active];
     const monB = B.team[B.active];
-    const dA = attackDamage(monA, monB, verdict[A.uid], A.lv[A.active]);
-    const dB = attackDamage(monB, monA, verdict[B.uid], B.lv[B.active]);
+    const dA = attackDamage(monA, monB, verdict[A.uid], A.blv);
+    const dB = attackDamage(monB, monA, verdict[B.uid], B.blv);
     B.hp[B.active] = Math.max(0, B.hp[B.active] - dA);
     A.hp[A.active] = Math.max(0, A.hp[A.active] - dB);
     const knocked: string[] = [];
