@@ -6,6 +6,7 @@ import type { QueueEntry } from '../net/backend';
 import MonsterSprite from '../ui/MonsterSprite';
 import { josa } from '../ui/josa';
 import { TEAM_SIZE, matchIdFor, resolveMatch } from './resolve';
+import ArenaRules from './ArenaRules';
 
 /** 아레나 대기실: 몬스터 3마리 고르기 → 대기열 → 짝이 정해지면 대전 시작 */
 export default function ArenaLobby() {
@@ -22,6 +23,7 @@ export default function ArenaLobby() {
   const [queue, setQueue] = useState<Record<string, QueueEntry>>({});
   const [partner, setPartner] = useState<string | null>(null);
   const matchRef = useRef<string | null>(null);
+  const [rulesOpen, setRulesOpen] = useState(true); // 아레나에 들어올 때마다 규칙 팝업
 
   const close = () => {
     if (be && room) be.queueLeave(room).catch(() => {});
@@ -91,12 +93,18 @@ export default function ArenaLobby() {
               전적 {played}전 {wins}승 · 둘 다 맞히면 먼저 맞힌 쪽 120%, 오답·시간 초과 50%
             </p>
           </div>
-          <button onClick={close} className="min-h-12 rounded-2xl bg-slate-800 px-5 font-game text-xl text-white">
-            나가기
-          </button>
+          <div className="flex gap-2">
+            <button onClick={() => setRulesOpen(true)} className="min-h-12 rounded-2xl border-2 border-slate-300 px-4 font-bold text-slate-700">
+              규칙
+            </button>
+            <button onClick={close} className="min-h-12 rounded-2xl bg-slate-800 px-5 font-game text-xl text-white">
+              나가기
+            </button>
+          </div>
         </div>
         {children}
       </div>
+      {rulesOpen && <ArenaRules onClose={() => setRulesOpen(false)} />}
     </div>
   );
 

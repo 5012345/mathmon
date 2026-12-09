@@ -13,13 +13,13 @@ import { InfoCard, SwitchPanel } from '../ui/Battle';
 import { josa } from '../ui/josa';
 import { resolveMatch, roundLevel, type RoundLog, type Side } from './resolve';
 
-const WIN_CUBES = 3;
-const PLAY_CUBES = 1;
+export const WIN_CUBES = 3;
+export const PLAY_CUBES = 1;
 const WAIT_GRACE = 20; // 내 답을 낸 뒤 상대가 이만큼(초) 더 답이 없으면 기권승을 고를 수 있다
 
 const VERDICT_TEXT: Record<Verdict, string> = { first: '먼저 정답! 120%', correct: '정답 100%', wrong: '오답 50%', switch: '몬스터 변경' };
-const WIN_EXP = 20;
-const PLAY_EXP = 8;
+export const WIN_EXP = 20;
+export const PLAY_EXP = 8;
 
 function TeamDots({ side }: { side: Side }) {
   return (
