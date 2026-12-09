@@ -53,6 +53,7 @@
 - 방어: defenseFactor = 1 + (30 − 방어)/100 (받는 데미지에 곱함). 속도: speedFactor = 1 + min(0.4, max(0, (내 속도 − 상대 속도) × 0.02)) (공격하는 쪽이 빠를 때만). 기본 능력치(레벨 미반영)로 계산.
 - attackDamage·counterDamage 둘 다 적용 → 야생 전투와 PvP(resolve.ts) 모두 반영. 정답이 빗나가는 확률 요소는 넣지 않았다(PvP 두 기기 판정 일치, 정답은 언제나 맞음).
 - 시뮬레이션: `node --experimental-strip-types scripts/sim/balance.ts` — 같은 등급 1:1 승률이 20~82% → 42~62%로 좁혀짐. 이때 능력치 13종을 조정(등급 합계 유지).
+- 같은 날 2차 조정: 3:3 팀 대전 시뮬레이션(scripts/sim/team3.ts, 자동 탐색 tune.ts, 검증 verify.ts)으로 6종(미지몽·꺽쇠악어·삼각돌이·평행거북·제비문어·주사위냥) 추가 조정. 3:3 승률 희귀 45~58%, 전설 44~57%.
 
 ## 문제은행 메모
 - 방정식 속성 문제는 `src/data/equationBank.ts`(연산학습지 3단원 '방', scripts/build_eq_bank.py). tier basic/rare/legend 로 일반·희귀·전설을 따로 낸다.
