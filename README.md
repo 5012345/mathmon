@@ -1,7 +1,8 @@
 # 수학 몬스터 아일랜드
 
 ## 배포 주소
-- 학생: https://mathmon-edc1c.web.app (교사 콘솔의 QR로 접속) · 교사 콘솔: https://mathmon-edc1c.web.app/?teacher
+- **교사 콘솔 (전자칠판):** [https://mathmon-edc1c.web.app/?teacher](https://mathmon-edc1c.web.app/?teacher) — 열면 수업 방과 QR이 만들어진다.
+- **학생:** [https://mathmon-edc1c.web.app](https://mathmon-edc1c.web.app) — 교사 콘솔의 QR을 찍고 접속한다.
 - GitHub main 브랜치에 올리면 자동으로 다시 배포돼요.
 
 중학교 2학년 수학 수업용 몬스터 수집 웹게임. 섬을 탐험하다 만난 야생 몬스터와 수학 문제로 겨루고, 수리 큐브로 잡아 도감을 채운다.
