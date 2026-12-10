@@ -23,7 +23,7 @@ const DEX_WAIT = 10000; // 승인 뒤 상대 도감이 이 시간 안에 안 오
 export type Dex = Record<string, number>; // 종 id → 최고 레벨
 
 export interface ShareUi {
-  near: { uid: string; name: string }[]; // 버튼을 띄울 친구
+  near: { uid: string; name: string; busy?: 'battle' | 'pvp' }[]; // 버튼을 띄울 친구 (busy 면 회색으로 꺼진 버튼)
   outgoing: { to: string; name: string; at: number; since: number } | null;
   incoming: { from: string; name: string; at: number; since: number } | null;
   view: { uid: string; name: string; at: number; dex: Dex | null; since: number } | null;
@@ -78,7 +78,7 @@ export function startDexShare(backend: Backend, r: string) {
 }
 
 export function requestShare(uid: string) {
-  if (!be || ui.outgoing || ui.view || getState().mode !== 'field') return;
+  if (!be || ui.outgoing || ui.view || getState().mode !== 'field' || others.get(uid)?.busy) return;
   const at = Date.now();
   write('req', { to: uid, at });
   set({ outgoing: { to: uid, name: nameOf(uid), at, since: Date.now() } });
@@ -137,6 +137,8 @@ function step() {
         set({ outgoing: null });
         notify(ans.far ? `${out.name}님과 멀어져서 도감 공유가 취소됐어요.` : `${out.name}님이 도감 공유를 거부했어요.`, 'warn');
       }
+    } else if (others.get(out.to)?.busy) {
+      cancelOutgoing(`${out.name}님이 ${others.get(out.to)?.busy === 'pvp' ? '대전' : '전투'}을 시작해서 도감 공유가 취소됐어요.`);
     } else if (now - out.since > SHARE_TIMEOUT) {
       cancelOutgoing(`${out.name}님이 답하지 않아 도감 공유가 취소됐어요.`);
     } else if (d !== null && d > SHARE_CANCEL_RADIUS) {
@@ -195,8 +197,17 @@ function step() {
   if (!busy) {
     for (const o of others.values()) {
       if ((cooldown.get(o.uid) ?? 0) > now) continue;
-      if (Math.hypot(o.x - playerState.x, o.z - playerState.z) <= SHARE_SHOW_RADIUS) near.push({ uid: o.uid, name: o.name });
+      if (Math.hypot(o.x - playerState.x, o.z - playerState.z) <= SHARE_SHOW_RADIUS) near.push({ uid: o.uid, name: o.name, busy: o.busy });
     }
   }
-  if (near.map((n) => n.uid).join() !== ui.near.map((n) => n.uid).join()) set({ near });
+  const key = (l: ShareUi['near']) => l.map((n) => `${n.uid}${n.busy ?? ''}`).join();
+  if (key(near) !== key(ui.near)) set({ near });
+}
+
+if (import.meta.env.MODE === 'check') {
+  (window as unknown as { __share: () => object }).__share = () => ({
+    ui,
+    me: { x: playerState.x, z: playerState.z },
+    others: [...others.values()].map((o) => ({ uid: o.uid, x: o.x, z: o.z, busy: o.busy })),
+  });
 }

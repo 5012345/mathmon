@@ -9,6 +9,7 @@ export interface Other {
   dx: number; // 화면에 그리는 위치 (부드럽게 따라감)
   dz: number;
   seenAt: number;
+  busy?: 'battle' | 'pvp'; // 전투·대전 중이면 도감 공유를 받을 수 없다
 }
 
 export const others = new Map<string, Other>();
@@ -20,7 +21,7 @@ function bump() {
   listeners.forEach((l) => l());
 }
 
-export function setOthers(all: Record<string, { x: number; z: number; n: string; t: number }>, myUid: string) {
+export function setOthers(all: Record<string, { x: number; z: number; n: string; t: number; b?: 'battle' | 'pvp' }>, myUid: string) {
   const now = Date.now();
   let changed = false;
   for (const [uid, p] of Object.entries(all)) {
@@ -31,8 +32,9 @@ export function setOthers(all: Record<string, { x: number; z: number; n: string;
       cur.z = p.z;
       cur.name = p.n;
       cur.seenAt = now;
+      cur.busy = p.b;
     } else {
-      others.set(uid, { uid, name: p.n, x: p.x, z: p.z, dx: p.x, dz: p.z, seenAt: now });
+      others.set(uid, { uid, name: p.n, x: p.x, z: p.z, dx: p.x, dz: p.z, seenAt: now, busy: p.b });
       changed = true;
     }
   }

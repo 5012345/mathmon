@@ -6,7 +6,7 @@ import { SHARE_TIMEOUT, answerIncoming, cancelOutgoing, closeView, requestShare,
 import MonsterSprite from './MonsterSprite';
 
 /** 가까운 친구 머리 위 '도감 공유' 버튼 (화면 좌표는 매 프레임 ShareAnchors 가 계산) */
-function NearButtons({ near }: { near: { uid: string; name: string }[] }) {
+function NearButtons({ near }: { near: { uid: string; name: string; busy?: 'battle' | 'pvp' }[] }) {
   const refs = useRef(new Map<string, HTMLDivElement>());
   useEffect(() => {
     let id = 0;
@@ -32,13 +32,23 @@ function NearButtons({ near }: { near: { uid: string; name: string }[] }) {
           className="absolute left-0 top-0 z-20"
           style={{ transform: 'translate(-9999px, -9999px)' }}
         >
-          <button
-            onClick={() => requestShare(n.uid)}
-            aria-label={`${n.name}님에게 도감 공유 요청`}
-            className="anim-pop min-h-11 whitespace-nowrap rounded-full border-2 border-white bg-orange-500 px-4 font-game text-lg text-white shadow-lg active:scale-95"
-          >
-            📖 도감 공유
-          </button>
+          {n.busy ? (
+            <button
+              disabled
+              aria-label={`${n.name}님은 ${n.busy === 'pvp' ? '대전' : '전투'} 중이라 도감 공유를 할 수 없어요`}
+              className="min-h-11 whitespace-nowrap rounded-full border-2 border-white bg-slate-400 px-4 text-base font-bold text-white shadow"
+            >
+              {n.busy === 'pvp' ? '🏟 대전 중' : '⚔ 전투 중'} · 공유 불가
+            </button>
+          ) : (
+            <button
+              onClick={() => requestShare(n.uid)}
+              aria-label={`${n.name}님에게 도감 공유 요청`}
+              className="anim-pop min-h-11 whitespace-nowrap rounded-full border-2 border-white bg-orange-500 px-4 font-game text-lg text-white shadow-lg active:scale-95"
+            >
+              📖 도감 공유
+            </button>
+          )}
         </div>
       ))}
     </>
@@ -131,8 +141,8 @@ export default function DexShare({ hideButtons = false }: { hideButtons?: boolea
       )}
 
       {s.incoming && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-900/35 p-4" role="alertdialog" aria-modal="true">
-          <div className="anim-pop w-full max-w-md rounded-3xl border-4 border-slate-800 bg-white p-6 text-center shadow-[0_8px_0_#1d2430]">
+        <div className="pointer-events-none absolute inset-x-0 top-20 z-40 flex justify-center p-4" role="alertdialog" aria-label="도감 공유 요청">
+          <div className="anim-pop pointer-events-auto w-full max-w-md rounded-3xl border-4 border-slate-800 bg-white p-6 text-center shadow-[0_8px_0_#1d2430]">
             <div className="text-5xl">📖</div>
             <p className="mt-2 font-game text-2xl text-slate-900">{s.incoming.name}님이 도감을 공유하고자 합니다.</p>
             <p className="mt-1 text-base text-slate-600">

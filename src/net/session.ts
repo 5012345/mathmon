@@ -108,6 +108,7 @@ export async function startSession(room: string | null) {
   let lastX = NaN;
   let lastZ = NaN;
   let lastSent = 0;
+  let lastBusy: string | undefined;
   function syncPositions() {
     const on = getState().classInfo?.showOthers !== false;
     if (on && !offPos) {
@@ -122,14 +123,19 @@ export async function startSession(room: string | null) {
   syncPositions();
   setInterval(() => {
     const s = getState();
-    if (s.classInfo?.showOthers === false || s.mode === 'battle' || s.mode === 'pvp') return;
+    if (s.classInfo?.showOthers === false) return;
+    // 전투·대전 중이면 한 번 알리고(친구 화면에서 도감 공유가 꺼진다), 그동안은 보내지 않는다
+    const busy = s.mode === 'encounter' || s.mode === 'battle' ? 'battle' : s.mode === 'arena' || s.mode === 'pvp' ? 'pvp' : undefined;
+    const busyChanged = busy !== lastBusy;
+    if (busy && !busyChanged) return;
     const moved = Math.hypot(playerState.x - lastX, playerState.z - lastZ) > 0.15 || Number.isNaN(lastX);
     const now = Date.now();
-    if (!moved && now - lastSent < POS_HEARTBEAT) return;
+    if (!moved && !busyChanged && now - lastSent < POS_HEARTBEAT) return;
+    lastBusy = busy;
     lastX = playerState.x;
     lastZ = playerState.z;
     lastSent = now;
-    be.posWrite(room!, { x: Math.round(playerState.x * 10) / 10, z: Math.round(playerState.z * 10) / 10, n: s.playerName, t: now }).catch(() => {});
+    be.posWrite(room!, { x: Math.round(playerState.x * 10) / 10, z: Math.round(playerState.z * 10) / 10, n: s.playerName, t: now, ...(busy ? { b: busy } : {}) }).catch(() => {});
   }, POS_INTERVAL);
 
   be.watchClassInfo(room, (doc) => {

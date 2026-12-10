@@ -72,6 +72,7 @@ export interface PlayerPos {
   z: number;
   n: string; // 이름
   t: number;
+  b?: 'battle' | 'pvp'; // 야생 전투 중 / 아레나·대전 중 (없으면 섬을 돌아다니는 중)
 }
 
 export interface RoundEntry {
