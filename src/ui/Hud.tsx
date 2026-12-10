@@ -39,12 +39,14 @@ export default function Hud({
   fpsRef,
   onDex,
   onSettings,
+  onTips,
   onMap,
 }: {
   map: IslandMap;
   fpsRef: React.RefObject<HTMLSpanElement | null>;
   onDex: () => void;
   onSettings: () => void;
+  onTips: () => void;
   onMap: () => void;
 }) {
   const [zone, setZone] = useState('');
@@ -125,6 +127,9 @@ export default function Hud({
           </button>
           <button onClick={onSettings} aria-label="설정" className="min-h-11 min-w-11 rounded-full bg-white/90 px-3 text-xl shadow active:scale-95">
             ⚙
+          </button>
+          <button onClick={onTips} className="min-h-11 rounded-full bg-amber-400 px-4 font-game text-lg text-amber-950 shadow active:scale-95">
+            팁
           </button>
         </div>
       </div>

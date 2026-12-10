@@ -14,6 +14,7 @@ import { validateMonsters } from './data/monsters';
 import { getState, setState, useGame } from './game/store';
 import { restoreFromCode, startSession } from './net/session';
 import ArenaLobby from './pvp/ArenaLobby';
+import Tips from './ui/Tips';
 import PvpBattle from './pvp/PvpBattle';
 import MusicDirector from './audio/MusicDirector';
 
@@ -85,7 +86,7 @@ function RestoreBox() {
 function Game() {
   const map = useMemo(() => buildIsland(), []);
   const [started, setStarted] = useState(false);
-  const [panel, setPanel] = useState<'none' | 'dex' | 'settings' | 'map'>('none');
+  const [panel, setPanel] = useState<'none' | 'dex' | 'settings' | 'map' | 'tips'>('none');
   const lite = useGame((s) => s.settings.lite);
   const mode = useGame((s) => s.mode);
   const playerName = useGame((s) => s.playerName);
@@ -130,7 +131,7 @@ function Game() {
       <World map={map} quality={{ lite }} fpsRef={fpsRef} paused={mode === 'battle' || mode === 'pvp'} />
       {mode === 'field' && (
         <>
-          <Hud map={map} fpsRef={fpsRef} onDex={() => setPanel('dex')} onSettings={() => setPanel('settings')} onMap={() => setPanel('map')} />
+          <Hud map={map} fpsRef={fpsRef} onDex={() => setPanel('dex')} onSettings={() => setPanel('settings')} onTips={() => setPanel('tips')} onMap={() => setPanel('map')} />
           <Joystick />
           <Tutorial />
         </>
@@ -141,6 +142,7 @@ function Game() {
       {mode === 'pvp' && <PvpBattle />}
       {panel === 'dex' && mode === 'field' && <Dex onClose={() => setPanel('none')} />}
       {panel === 'settings' && mode === 'field' && <Settings onClose={() => setPanel('none')} />}
+      {panel === 'tips' && mode === 'field' && <Tips onClose={() => setPanel('none')} />}
       {panel === 'map' && mode === 'field' && <MapPopup map={map} onClose={() => setPanel('none')} />}
     </div>
   );
