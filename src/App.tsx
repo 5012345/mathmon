@@ -15,6 +15,7 @@ import { getState, setState, useGame } from './game/store';
 import { restoreFromCode, startSession } from './net/session';
 import ArenaLobby from './pvp/ArenaLobby';
 import Tips from './ui/Tips';
+import DexShare from './ui/DexShare';
 import PvpBattle from './pvp/PvpBattle';
 import MusicDirector from './audio/MusicDirector';
 
@@ -144,6 +145,7 @@ function Game() {
       {panel === 'settings' && mode === 'field' && <Settings onClose={() => setPanel('none')} />}
       {panel === 'tips' && mode === 'field' && <Tips onClose={() => setPanel('none')} />}
       {panel === 'map' && mode === 'field' && <MapPopup map={map} onClose={() => setPanel('none')} />}
+      {mode === 'field' && <DexShare hideButtons={panel !== 'none'} />}
     </div>
   );
 }

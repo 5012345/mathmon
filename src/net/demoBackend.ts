@@ -193,6 +193,12 @@ export function createDemoBackend(): Backend {
     async posWrite(room, p) {
       write(`classes/${room}/pos/${uid}`, p);
     },
+    async shareSet(room, key, value) {
+      const cur = read<StudentSummary>(studentKey(room));
+      if (!cur) return;
+      const share = { ...(cur.share ?? {}), [key]: value ?? null };
+      write(studentKey(room), { ...cur, share });
+    },
     async posClear(room) {
       removeKey(`classes/${room}/pos/${uid}`);
     },

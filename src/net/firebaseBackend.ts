@@ -98,6 +98,9 @@ export async function createFirebaseBackend(config: {
       }
       await set(r, p);
     },
+    async shareSet(room, key, value) {
+      await set(ref(db, `classes/${room}/students/${uid}/share/${key}`), value ?? null);
+    },
     async posClear(room) {
       await remove(ref(db, `classes/${room}/pos/${uid}`));
     },

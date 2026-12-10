@@ -49,6 +49,7 @@
 - 소리: `src/audio/sound.ts` (Web Audio 로 즉석 합성, 소리 파일 없음). 배경음 테마 grass/desert/volcano/sea/arena/battle/pvp, 효과음 hit/weakHit/counter/throw/capture/escape.
 - `src/audio/MusicDirector.tsx` 가 mode 와 플레이어 위치(0.5초마다)로 테마를 고른다. 설정 settings.music / settings.sfx 로 끌 수 있다. 첫 터치 때 소리 장치를 깨운다(태블릿 자동 재생 제한).
 - 전투 문제 화면의 '← 이전' 버튼(전투당 1번, backUsed): 턴을 쓰지 않고 메뉴로 돌아가며, 다시 풀면 방금과 다른 문제가 나온다(Battle.tsx startQuestion).
+- 도감 공유(12/10): src/net/dexShare.ts(상태·흐름) + src/ui/DexShare.tsx(버튼·팝업) + src/game/ShareAnchors.tsx(친구 머리 위 화면 좌표). 데이터는 각자 칸 classes/{room}/students/{uid}/share/{req|ans|dex} 에만 써서 보안 규칙 변경 없음. 버튼 1.5칸 이내, 3칸보다 멀어지면·20초 무응답이면 자동 취소, 거부·취소 뒤 같은 친구 30초 대기. 동시에 서로 요청하면 uid 작은 쪽이 상대 요청에 답한다. 친구 위치 보이기가 꺼져 있으면 버튼이 안 뜬다.
 - 팁(12/10): 학생 화면 오른쪽 위 '팁' 버튼 → src/ui/Tips.tsx (탭: 상성표·일반/희귀/전설·경험치/레벨·전투·포획/큐브·섬/아레나). 수치는 모두 monsters.ts·store.ts·PvpBattle.tsx 상수에서 가져오므로 수치를 바꾸면 팁도 따라 바뀐다.
 - 도감: 잡은 몬스터를 누르면 아래에 설명 카드(디자인 설명, 사는 곳, 출제 단원, 능력치).
 

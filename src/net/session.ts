@@ -16,6 +16,7 @@ import {
 import { getBackend, type Backend, type StudentSummary } from './backend';
 import { playerState } from '../game/Player';
 import { clearOthers, setOthers } from './others';
+import { startDexShare } from './dexShare';
 
 const POS_INTERVAL = 800; // 움직이는 동안 위치를 보내는 간격(ms)
 const POS_HEARTBEAT = 15000; // 가만히 있어도 이 간격으로 한 번 (접속 표시 유지)
@@ -99,6 +100,7 @@ export async function startSession(room: string | null) {
 
   await be.writeStudent(room, summaryOf(getState())).catch(() => {});
   be.setupPresence(room);
+  startDexShare(be, room);
   notify(`${getState().playerName}, 수업 방 ${room}에 들어왔어요!`);
 
   // 다른 참가자 위치: 선생님이 켜 두었을 때만 주고받는다

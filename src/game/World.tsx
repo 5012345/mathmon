@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { playerState } from './Player';
 import OtherPlayers from './OtherPlayers';
+import ShareAnchors from './ShareAnchors';
 import Island from './Island';
 import Player from './Player';
 import FpsMeter from './FpsMeter';
@@ -41,6 +42,7 @@ export default function World({
       <Island map={map} shadows={shadows} />
       <Player map={map} shadows={shadows} />
       <OtherPlayers />
+      <ShareAnchors />
       <FpsMeter target={fpsRef} />
     </Canvas>
   );

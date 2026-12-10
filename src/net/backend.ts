@@ -30,7 +30,20 @@ export interface StudentSummary {
   code: string;
   pvpWins: number;
   pvpPlayed: number;
+  share?: ShareNode; // 도감 공유 (내 칸에만 쓴다)
 }
+
+// ---- 도감 공유 ----
+//   classes/{room}/students/{uid}/share/req   내가 보낸 요청 { to, at }
+//   classes/{room}/students/{uid}/share/ans   내가 받은 요청에 대한 답 { to, at, ok, far? }
+//   classes/{room}/students/{uid}/share/dex   승인 뒤 상대에게 보여 주는 내 도감 { to, at, map: {종 id: 최고 레벨} }
+// 학생은 자기 칸(students/{uid})에만 쓸 수 있으므로 보안 규칙을 바꾸지 않아도 된다.
+export interface ShareNode {
+  req?: { to: string; at: number } | null;
+  ans?: { to: string; at: number; ok: boolean; far?: boolean } | null;
+  dex?: { to: string; at: number; map: Record<string, number> } | null;
+}
+export type ShareKey = keyof ShareNode;
 
 // ---- PvP 아레나 ----
 //   classes/{room}/arena/queue/{uid}          대기열 { name, joinedAt }
@@ -108,6 +121,9 @@ export interface Backend {
   watchMatches(room: string, cb: (m: Record<string, MatchDoc>) => void): () => void;
   pushResult(room: string, r: MatchResult): Promise<void>;
   watchResults(room: string, cb: (r: MatchResult[]) => void): () => void;
+
+  /** 내 도감 공유 칸 쓰기 (null 이면 지움) */
+  shareSet(room: string, key: ShareKey, value: ShareNode[ShareKey] | null): Promise<void>;
 
   posWrite(room: string, p: PlayerPos): Promise<void>;
   posClear(room: string): Promise<void>;
