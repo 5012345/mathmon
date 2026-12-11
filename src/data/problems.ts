@@ -11,6 +11,7 @@ import { TRI_BANK } from './triangleBank';
 import { QUAD_BANK } from './quadBank';
 import { PROB_BANK } from './probBank';
 import type { BankItem } from './bankTypes';
+import { LEVEL_BANK } from './levelBank';
 import type { Figure } from '../ui/Figure';
 
 export interface Problem {
@@ -53,25 +54,19 @@ export function repDec(intPart: number, nonRep: string, rep: string): string {
 // ---------------- 수: 유리수와 순환소수 ----------------
 
 // 동아출판 연산학습지 1단원 문제은행에서 낸다 (src/data/numberBank.ts)
+// + 동아출판 중등 수준별문제집 2-1 1단원 (src/data/levelBank.ts) 을 절반 정도 섞어 낸다
 function numberProblem(level: 1 | 2 | 3): Problem {
-  return numberBankProblem(level);
+  const forced = checkPid();
+  if (forced && LEVEL_BANK.some((b) => b.id === forced)) return bankProblem([], '수', level);
+  return Math.random() < 0.5 ? numberBankProblem(level) : bankProblem([], '수', level);
 }
 
 // ---------------- 일차식 (식의 계산) ----------------
 // 동아출판 연산학습지 2단원 문제은행 (src/data/linearBank.ts, scripts/build_linear_bank.py 로 생성)
 // 일반 몬스터(난이도 1) = 학습지 1·3·6쪽, 희귀·전설(2·3) = 나머지 쪽
 
-const recentLinear: Record<'basic' | 'adv', string[]> = { basic: [], adv: [] };
-
 function linearExprProblem(level: 1 | 2 | 3): Problem {
-  const tier = level === 1 ? 'basic' : 'adv';
-  const pool = LINEAR_BANK.filter((b) => b.tier === tier);
-  const keep = Math.floor(pool.length * 0.6);
-  let item = pick(pool);
-  for (let t = 0; t < 30 && recentLinear[tier].includes(item.id); t++) item = pick(pool);
-  recentLinear[tier] = [...recentLinear[tier], item.id].slice(-keep);
-  const choices = [item.a, ...item.w].sort(() => Math.random() - 0.5);
-  return { attr: '일차식', level, question: item.q, choices, answer: choices.indexOf(item.a), explain: item.e, timeLimit: TIME[level] };
+  return bankProblem(LINEAR_BANK, '일차식', level);
 }
 
 // ---------------- 방정식: 연립일차방정식 ----------------
@@ -86,23 +81,8 @@ function equationProblem(level: 1 | 2 | 3): Problem {
 // 동아출판 연산학습지 3단원 문제은행 (src/data/inequalityBank.ts, scripts/build_ineq_bank.py 로 생성)
 // 일반 몬스터(난이도 1) = '3단원부-초', 희귀·전설(2·3) = '3단원부' 2~9쪽. 수직선 그림이 있는 문제는 fig 를 함께 낸다
 
-const recentIneq: Record<'basic' | 'adv', string[]> = { basic: [], adv: [] };
-
 function inequalityProblem(level: 1 | 2 | 3): Problem {
-  const tier = level === 1 ? 'basic' : 'adv';
-  const pool = INEQ_BANK.filter((b) => b.tier === tier);
-  const keep = Math.floor(pool.length * 0.6);
-  let item = pick(pool);
-  for (let t = 0; t < 30 && recentIneq[tier].includes(item.id); t++) item = pick(pool);
-  recentIneq[tier] = [...recentIneq[tier], item.id].slice(-keep);
-  if (import.meta.env.MODE === 'check') {
-    // 확인용 빌드에서만: ?pid=문제id 로 특정 문제를 낸다
-    const forced = INEQ_BANK.find((b) => b.id === new URLSearchParams(window.location.search).get('pid'));
-    if (forced) item = forced;
-  }
-  // 보기가 그림 번호(①~④)인 문제는 순서를 섞지 않는다
-  const choices = item.fixed ? [item.a, ...item.w].sort() : [item.a, ...item.w].sort(() => Math.random() - 0.5);
-  return { attr: '부등식', level, question: item.q, choices, answer: choices.indexOf(item.a), explain: item.e, timeLimit: TIME[level], fig: item.fig };
+  return bankProblem(INEQ_BANK, '부등식', level);
 }
 
 // ---------------- 함수: 일차함수와 그래프 ----------------
@@ -111,20 +91,30 @@ function inequalityProblem(level: 1 | 2 | 3): Problem {
 
 const recentBank: Record<string, string[]> = {};
 
-/** 문제은행에서 한 문항: 등급에 맞는 칸에서, 최근에 낸 문제는 피한다 */
+function checkPid(): string | null {
+  if (import.meta.env.MODE !== 'check') return null;
+  return new URLSearchParams(window.location.search).get('pid');
+}
+
+/**
+ * 문제은행에서 한 문항: 등급에 맞는 칸에서, 최근에 낸 문제는 피한다.
+ * 속성마다 기존 연산학습지 문제은행 + 수준별문제집(levelBank: 기초=basic, 기본=adv, 발전=legend)을 합쳐서 쓴다.
+ * 일반(1) = basic, 희귀(2) = rare + adv, 전설(3) = legend + adv
+ * (rare/legend 를 따로 나눈 연산학습지 은행은 그 칸 그대로, adv 만 있는 은행은 adv 가 희귀·전설 모두에 들어간다)
+ */
 function bankProblem(bank: BankItem[], attr: Attr, level: 1 | 2 | 3): Problem {
-  // 난이도 1 = 일반, 2 = 희귀, 3 = 전설. 희귀·전설을 나눠 둔 문제은행(rare/legend)이면 그 칸을, 아니면 adv 를 쓴다
-  const want = level === 1 ? 'basic' : level === 2 ? 'rare' : 'legend';
-  const tier = level === 1 || bank.some((b) => b.tier === want) ? want : 'adv';
-  const pool = bank.filter((b) => b.tier === tier);
-  const key = `${attr}-${tier}`;
+  const all = [...bank, ...LEVEL_BANK.filter((b) => b.attr === attr)];
+  const tiers = level === 1 ? ['basic'] : level === 2 ? ['rare', 'adv'] : ['legend', 'adv'];
+  const pool = all.filter((b) => tiers.includes(b.tier));
+  const key = `${attr}-${level}`;
   const recent = (recentBank[key] ??= []);
   let item = pick(pool);
   for (let t = 0; t < 30 && recent.includes(item.id); t++) item = pick(pool);
   recentBank[key] = [...recent, item.id].slice(-Math.floor(pool.length * 0.6));
-  if (import.meta.env.MODE === 'check') {
+  const pid = checkPid();
+  if (pid) {
     // 확인용 빌드에서만: ?pid=문제id 로 특정 문제를 낸다
-    const forced = bank.find((b) => b.id === new URLSearchParams(window.location.search).get('pid'));
+    const forced = all.find((b) => b.id === pid);
     if (forced) item = forced;
   }
   const choices = item.fixed ? [item.a, ...item.w].sort() : [item.a, ...item.w].sort(() => Math.random() - 0.5);

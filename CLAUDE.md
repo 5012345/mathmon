@@ -69,6 +69,8 @@
 - 부등식 속성 문제는 `src/data/inequalityBank.ts`(연산학습지 3단원, 자동 생성: scripts/build_ineq_bank.py). 그림은 Problem.fig → FigureBox(작게, 누르면 팝업, 다시 누르면 닫힘). 보기가 ①~④ 그림 번호인 문제는 fixed(섞지 않음).
 - 일차식 속성 문제는 `src/data/linearBank.ts`(연산학습지 2단원 350문항, 자동 생성). 고칠 때는 `scripts/build_linear_bank.py`의 원자료를 고치고 다시 실행. 일반=1·3·6쪽(tier basic), 희귀·전설=나머지(adv).
 - 수 속성 문제는 `src/data/numberBank.ts`(동아출판 연산학습지 1단원 68문항)에서만 낸다. 일반=순환마디·점 찍기, 희귀=분수→순환소수·10의 거듭제곱, 전설=순환소수→분수. 정답·오답은 원자료에서 계산.
+- 수준별 문제집(12/11): `src/data/levelBank.ts` (LEVEL_BANK, BankItem + attr, id 는 'lv-' 로 시작). 동아출판 중등 수준별문제집 2-1(1~4단원)·2-2(5~8단원) 소단원 평가만(대단원 평가 제외). 원자료 `scripts/level_data/a1~a5.py`(2-1), `b5~b8.py`(2-2) → `python3 scripts/build_level_bank.py`. 그림은 `scripts/export_level_figs.py /tmp/lv/h1 /tmp/lv/h2`(200dpi 쪽 그림)로 `public/figs/lv/` 에 잘라 둠. tier: 기초=basic, 기본=adv, 발전=legend. 많은 단계·많은 정보·루트가 필요한 문제, 보기가 그림인 문제, 과정 채우기 문제는 뺐다. 7단원은 삼각형/사각형 속성으로 나눔.
+- 출제 규칙(problems.ts bankProblem): 속성마다 기존 은행 + LEVEL_BANK 를 합쳐서 일반(1)=basic, 희귀(2)=rare+adv, 전설(3)=legend+adv. 일차식·부등식도 이제 bankProblem 을 쓴다. 수는 numberBank 와 LEVEL_BANK 를 반반. 확인용 빌드 ?pid=lv-a80-4 처럼 특정 문제.
 - 다음에 도형 문제를 넣을 때: 도형 그림은 문제 상자 크기(화면 높이 약 1/3)에 맞춰 줄여서 보여 주고, 그림을 누르면 화면 가운데 팝업으로 크게 보이게 한다(사용자 요청).
 
 ## 배포
