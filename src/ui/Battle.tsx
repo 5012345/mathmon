@@ -139,6 +139,19 @@ export default function Battle() {
   const [backUsed, setBackUsed] = useState(false);
   const floatKey = useRef(0);
   const enemyDown = enemyHp <= 0;
+  // 상성 화살표 비: 등장 문구 뒤, 그리고 몬스터를 바꿀 때마다 한 번씩
+  const [rain, setRain] = useState(0);
+  const myAdv = typeBonus(me.attr, enemy.attr) > 0;
+  const enemyAdv = typeBonus(enemy.attr, me.attr) > 0;
+  const rainDir = (mine: boolean): 'up' | 'down' | null => {
+    if (myAdv === enemyAdv) return null;
+    return mine === myAdv ? 'up' : 'down';
+  };
+  useEffect(() => {
+    if (!rain) return;
+    const id = setTimeout(() => setRain(0), RAIN_MS + 400);
+    return () => clearTimeout(id);
+  }, [rain]);
 
   const float = (text: string, who: Floater['who'], tone: Floater['tone']) => {
     const key = floatKey.current++;
@@ -150,6 +163,7 @@ export default function Battle() {
   useEffect(() => {
     const id = setTimeout(() => {
       setPhase('menu');
+      if (!tutorial) setRain((r) => r + 1);
       setMessage(tutorial ? '튜토리얼: "문제 풀고 공격"을 눌러 첫 문제를 풀어 보세요.' : `${josa(me.name, '은', '는')} 무엇을 할까?`);
     }, 1300);
     return () => clearTimeout(id);
@@ -263,6 +277,7 @@ export default function Battle() {
       const next = myHps.findIndex((v, i) => i !== idx && v > 0);
       if (next >= 0) {
         setMeIdx(next);
+        setRain((r) => r + 1);
         backToMenu(`${josa(cur.name, '이', '가')} 지쳤다! ${josa(team[next].name, '이', '가')} 나섰다.`);
       } else {
         setPhase('lost');
@@ -347,6 +362,7 @@ export default function Battle() {
                 <Cube />
               </div>
             )}
+            {rain > 0 && rainDir(false) && !enemyHidden && <ArrowRain key={`er${rain}`} dir={rainDir(false)!} />}
             {floaters.filter((f) => f.who === 'enemy').map((f) => (
               <Float key={f.key} f={f} />
             ))}
@@ -360,6 +376,7 @@ export default function Battle() {
             <div key={`m${shakeMe}`} className={shakeMe ? 'anim-shake' : ''}>
               <MonsterSprite monster={me} size={190} flip />
             </div>
+            {rain > 0 && rainDir(true) && <ArrowRain key={`mr${rain}`} dir={rainDir(true)!} />}
             {floaters.filter((f) => f.who === 'me').map((f) => (
               <Float key={f.key} f={f} />
             ))}
@@ -384,6 +401,7 @@ export default function Battle() {
             setSwitching(false);
             const prev = me;
             setMeIdx(i);
+            setRain((r) => r + 1);
             const text = `${prev.name}, 돌아와! 가라, ${team[i].name}!`;
             if (enemyDown) backToMenu(text);
             else {
@@ -535,6 +553,36 @@ function ActionButton({
       <div className="font-game text-xl leading-tight">{label}</div>
       <div className={`text-sm ${primary ? 'text-orange-50' : 'text-slate-500'}`}>{sub}</div>
     </button>
+  );
+}
+
+const RAIN_MS = 2200;
+// 화살표 12개: 가로 자리와 출발 시각을 고정해 두어 매번 같은 모양으로 고르게 퍼진다
+const RAIN_DROPS = Array.from({ length: 12 }, (_, i) => ({ x: 6 + ((i * 37) % 88), delay: (i * 173) % 900, size: 26 + ((i * 7) % 3) * 8 }));
+
+/** 상성 화살표 비: 유리하면 초록 ▲가 위로, 불리하면 빨강 ▼가 아래로 */
+function ArrowRain({ dir }: { dir: 'up' | 'down' }) {
+  const up = dir === 'up';
+  return (
+    <div className="pointer-events-none absolute -inset-x-6 -inset-y-4 overflow-hidden" aria-label={up ? '상성 유리' : '상성 불리'}>
+      {RAIN_DROPS.map((d, i) => (
+        <span
+          key={i}
+          className="absolute font-game"
+          style={{
+            left: `${d.x}%`,
+            [up ? 'bottom' : 'top']: '4%',
+            fontSize: d.size,
+            color: up ? '#22c55e' : '#ef4444',
+            WebkitTextStroke: '2px #1d2430',
+            opacity: 0,
+            animation: `${up ? 'rainUp' : 'rainDown'} ${RAIN_MS - 900}ms ease-in ${d.delay}ms 1 both`,
+          }}
+        >
+          {up ? '▲' : '▼'}
+        </span>
+      ))}
+    </div>
   );
 }
 

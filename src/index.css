@@ -54,6 +54,19 @@ body {
   0% { opacity: 0; transform: translateY(-16px); }
   100% { opacity: 1; transform: translateY(0); }
 }
+/* 상성 화살표 비: 유리하면 위로, 불리하면 아래로 */
+@keyframes rainUp {
+  0% { opacity: 0; transform: translateY(30px); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-170px); }
+}
+@keyframes rainDown {
+  0% { opacity: 0; transform: translateY(-30px); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(170px); }
+}
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
