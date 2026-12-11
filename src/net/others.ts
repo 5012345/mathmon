@@ -10,6 +10,9 @@ export interface Other {
   dz: number;
   seenAt: number;
   busy?: 'battle' | 'pvp'; // 전투·대전 중이면 도감 공유를 받을 수 없다
+  emote?: number; // 말풍선 감정 표현
+  emoteAt?: number; // 내 기기 시계로 받은 시각
+  emoteKey?: number; // 보낸 쪽 시각 (같은 표현을 두 번 띄우지 않게)
 }
 
 export const others = new Map<string, Other>();
@@ -21,7 +24,7 @@ function bump() {
   listeners.forEach((l) => l());
 }
 
-export function setOthers(all: Record<string, { x: number; z: number; n: string; t: number; b?: 'battle' | 'pvp' }>, myUid: string) {
+export function setOthers(all: Record<string, { x: number; z: number; n: string; t: number; b?: 'battle' | 'pvp'; e?: number; et?: number }>, myUid: string) {
   const now = Date.now();
   let changed = false;
   for (const [uid, p] of Object.entries(all)) {
@@ -33,8 +36,14 @@ export function setOthers(all: Record<string, { x: number; z: number; n: string;
       cur.name = p.n;
       cur.seenAt = now;
       cur.busy = p.b;
+      if (typeof p.e === 'number' && p.et && p.et !== cur.emoteKey) {
+        cur.emote = p.e;
+        cur.emoteKey = p.et;
+        cur.emoteAt = now;
+        changed = true;
+      }
     } else {
-      others.set(uid, { uid, name: p.n, x: p.x, z: p.z, dx: p.x, dz: p.z, seenAt: now, busy: p.b });
+      others.set(uid, { uid, name: p.n, x: p.x, z: p.z, dx: p.x, dz: p.z, seenAt: now, busy: p.b, emoteKey: p.et });
       changed = true;
     }
   }

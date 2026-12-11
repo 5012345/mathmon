@@ -73,6 +73,8 @@ export interface PlayerPos {
   n: string; // 이름
   t: number;
   b?: 'battle' | 'pvp'; // 야생 전투 중 / 아레나·대전 중 (없으면 섬을 돌아다니는 중)
+  e?: number; // 마지막 감정 표현 번호 (game/emote.ts EMOTES)
+  et?: number; // 감정 표현을 보낸 시각 (바뀌면 새 표현)
 }
 
 export interface RoundEntry {

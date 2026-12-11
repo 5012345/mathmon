@@ -17,6 +17,7 @@ import { getBackend, type Backend, type StudentSummary } from './backend';
 import { playerState } from '../game/Player';
 import { clearOthers, setOthers } from './others';
 import { startDexShare } from './dexShare';
+import { setEmoteSender } from '../game/emote';
 
 const POS_INTERVAL = 800; // 움직이는 동안 위치를 보내는 간격(ms)
 const POS_HEARTBEAT = 15000; // 가만히 있어도 이 간격으로 한 번 (접속 표시 유지)
@@ -121,6 +122,15 @@ export async function startSession(room: string | null) {
     }
   }
   syncPositions();
+  // 감정 표현은 위치와 함께 바로 보낸다 (전투 중에는 섬 화면이 아니라 보낼 수 없다)
+  setEmoteSender((e, et) => {
+    const s = getState();
+    if (s.classInfo?.showOthers === false || s.mode !== 'field') return;
+    lastX = playerState.x;
+    lastZ = playerState.z;
+    lastSent = Date.now();
+    be.posWrite(room!, { x: Math.round(playerState.x * 10) / 10, z: Math.round(playerState.z * 10) / 10, n: s.playerName, t: lastSent, e, et }).catch(() => {});
+  });
   setInterval(() => {
     const s = getState();
     if (s.classInfo?.showOthers === false) return;
