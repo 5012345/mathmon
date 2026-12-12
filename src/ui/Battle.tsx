@@ -35,6 +35,7 @@ import MathText from './MathText';
 import DigitalClock, { TIMED_LIMIT } from './DigitalClock';
 import MonsterSprite from './MonsterSprite';
 import { josa } from './josa';
+import { celebrate } from './celebrate';
 
 type Phase =
   | 'intro'
@@ -164,6 +165,7 @@ export default function Battle() {
     const r = grantExp(members[idx].owned.uid, gain);
     const note = r.up > 0 ? `${team[idx].name} 경험치 +${gain} · 레벨 업! Lv.${r.lv}` : `${team[idx].name} 경험치 +${gain}`;
     setLevelNote(note);
+    if (r.up > 0) celebrate('levelup', 700);
     return note;
   };
 
@@ -348,6 +350,7 @@ export default function Battle() {
       setCubeAnim('none');
       if (success) {
         playSfx('capture');
+        celebrate('capture');
         addMonster(enemy.id, tutorial ? 1 : enemyLv);
         if (tutorial) setState({ tutorialStep: 5 });
         const note = awardWin();

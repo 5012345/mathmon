@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { playerState } from './Player';
@@ -25,17 +26,30 @@ export default function World({
   fpsRef: React.RefObject<HTMLSpanElement | null>;
 }) {
   const shadows = !quality.lite;
+  // 자동 화질 조절 (drei PerformanceMonitor): 프레임이 떨어지면 해상도를 1배로 낮추고,
+  // 여유가 생기면 다시 1.5배로 올린다. 오르내림이 3번 넘게 반복되면 1배로 고정한다.
+  // 가벼운 모드에서는 처음부터 1배라 쓰지 않는다.
+  const [dpr, setDpr] = useState(1.5);
   return (
     <Canvas
       key={quality.lite ? 'lite' : 'full'}
       orthographic
       frameloop={paused ? 'never' : 'always'}
       shadows={shadows}
-      dpr={quality.lite ? 1 : [1, 1.5]}
+      dpr={quality.lite ? 1 : Math.min(dpr, window.devicePixelRatio || 1)}
       camera={{ zoom: 46, position: [16.5, 16, 31.5], near: 0.1, far: 200 }}
       gl={{ antialias: !quality.lite, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0 }}
     >
+      {!quality.lite && (
+        <PerformanceMonitor
+          bounds={() => [30, 50]}
+          flipflops={3}
+          onDecline={() => setDpr(1)}
+          onIncline={() => setDpr(1.5)}
+          onFallback={() => setDpr(1)}
+        />
+      )}
       <color attach="background" args={['#9fd8f5']} />
       <hemisphereLight args={['#ffffff', '#6b8f4e', 0.9]} />
       <Sun shadows={shadows} />

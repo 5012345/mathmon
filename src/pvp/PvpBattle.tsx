@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSfx } from '../audio/sound';
 import { ATTR_COLOR, ATTR_UNIT, levelFactor, maxHp, type Verdict } from '../data/monsters';
 import { makeProblem, type Problem } from '../data/problems';
+import { celebrate } from '../ui/celebrate';
 import { grantExp, myParty, recordAnswer, setState, useGame } from '../game/store';
 import { sessionBackend } from '../net/session';
 import type { MatchDoc } from '../net/backend';
@@ -162,6 +163,8 @@ export default function PvpBattle() {
       .map((t) => ({ name: t.monster.name, r: grantExp(t.owned.uid, gain) }))
       .filter((x) => x.r.up > 0)
       .map((x) => `${x.name} Lv.${x.r.lv}`);
+    if (won) celebrate('pvpWin');
+    if (ups.length) celebrate('levelup', won ? 900 : 0);
     setExpNote(`팀 경험치 +${gain}${ups.length ? ` · 레벨 업! ${ups.join(', ')}` : ''}`);
     const reporter = st.winner ?? st.sides[0].uid;
     if (reporter === me.uid) {

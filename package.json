@@ -9,7 +9,10 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@types/canvas-confetti": "^1.9.0",
+    "canvas-confetti": "^1.9.4",
     "firebase": "^13.4.0",
     "motion": "^15.0.2",
     "qrcode": "^1.5.4",
