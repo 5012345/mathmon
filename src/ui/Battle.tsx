@@ -1,5 +1,6 @@
 import { playSfx } from '../audio/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { m, useSpring, useTransform } from 'motion/react';
 import {
   ATTR_COLOR,
   ATTR_UNIT,
@@ -56,17 +57,59 @@ interface Floater {
 
 const TUTORIAL_ENEMY_HP = 40;
 
+/**
+ * HP 바: 줄어든 만큼 연한 빨강 '잔상'이 잠깐 남았다가 따라 줄어들어
+ * 얼마나 깎였는지 한눈에 보인다. 숫자도 한 칸씩 내려가며 센다.
+ */
 export function HpBar({ hp, max }: { hp: number; max: number }) {
-  const r = Math.max(0, hp / max);
+  const now = Math.max(0, hp);
+  const r = Math.min(1, now / max);
   const color = r > 0.5 ? '#22c55e' : r > 0.2 ? '#f59e0b' : '#ef4444';
+  const low = r > 0 && r <= 0.2;
+
+  // 잔상: 줄어들 때만 0.45초 늦게 따라온다 (회복·몬스터 교체 때는 바로 맞춘다)
+  const [ghost, setGhost] = useState(r);
+  useEffect(() => {
+    if (r >= ghost) {
+      setGhost(r);
+      return;
+    }
+    const id = setTimeout(() => setGhost(r), 450);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r]);
+
+  // 숫자 세기: 스프링으로 부드럽게 내려간다
+  const shown = useSpring(now, { stiffness: 140, damping: 24 });
+  useEffect(() => {
+    shown.set(now);
+  }, [now, shown]);
+  const shownText = useTransform(shown, (v) => Math.round(v));
+
   return (
     <div className="flex items-center gap-2">
       <span className="text-xs font-bold text-slate-500">HP</span>
-      <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-slate-800 bg-slate-200">
-        <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${r * 100}%`, background: color }} />
+      <div className="relative h-3 flex-1 overflow-hidden rounded-full border-2 border-slate-800 bg-slate-200">
+        <m.div
+          className="absolute inset-y-0 left-0 rounded-full bg-red-300"
+          initial={false}
+          animate={{ width: `${ghost * 100}%` }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+        />
+        <m.div
+          className="absolute inset-y-0 left-0 rounded-full"
+          initial={false}
+          animate={{ width: `${r * 100}%`, backgroundColor: color, opacity: low ? [1, 0.55, 1] : 1 }}
+          transition={{
+            width: { type: 'spring', stiffness: 170, damping: 24 },
+            backgroundColor: { duration: 0.3 },
+            // HP가 적으면 천천히 깜빡여 위험을 알린다 (1.2초에 한 번 — 점멸 규칙보다 훨씬 느림)
+            opacity: low ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 },
+          }}
+        />
       </div>
       <span className="w-16 text-right text-sm font-bold tabular-nums text-slate-800">
-        {Math.max(0, hp)}/{max}
+        <m.span>{shownText}</m.span>/{max}
       </span>
     </div>
   );
@@ -586,14 +629,44 @@ function ArrowRain({ dir }: { dir: 'up' | 'down' }) {
   );
 }
 
+/**
+ * 데미지 숫자.
+ * - 정답(good): 크게 튀어 올랐다가 살짝 흔들리며 떠오른다 → "맞혔다!"는 손맛
+ * - 오답(weak): 작고 회색, 힘없이 아래로 처진다 → 50% 데미지임을 몸으로 느끼게
+ * - 반격(hit): 주황색, 보통 크기로 튀어 오른다
+ * 연달아 나와도 겹치지 않게 좌우로 조금씩 비켜 선다.
+ */
 function Float({ f }: { f: Floater }) {
   const color = f.tone === 'good' ? '#ef4444' : f.tone === 'weak' ? '#94a3b8' : '#f97316';
+  const drift = ((f.key % 3) - 1) * 22;
+  const motionByTone = {
+    good: {
+      initial: { opacity: 0, y: 14, scale: 0.4, rotate: 0 },
+      animate: { opacity: [0, 1, 1, 0], y: [14, -10, -22, -64], scale: [0.4, 1.45, 1.05, 1], rotate: [0, -6, 4, 0] },
+      size: 'text-5xl',
+    },
+    hit: {
+      initial: { opacity: 0, y: 10, scale: 0.6, rotate: 0 },
+      animate: { opacity: [0, 1, 1, 0], y: [10, -6, -18, -48], scale: [0.6, 1.2, 1, 1], rotate: 0 },
+      size: 'text-4xl',
+    },
+    weak: {
+      initial: { opacity: 0, y: -4, scale: 0.9, rotate: 0 },
+      animate: { opacity: [0, 1, 0.9, 0], y: [-4, 0, 10, 26], scale: [0.9, 1, 0.92, 0.85], rotate: 0 },
+      size: 'text-3xl',
+    },
+  }[f.tone];
   return (
-    <div
-      className="pointer-events-none absolute left-1/2 top-2 font-game text-4xl"
-      style={{ color, animation: 'floatUp 1.2s ease-out forwards', WebkitTextStroke: '2px #1d2430' }}
-    >
-      {f.text}
+    <div className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2" style={{ marginLeft: drift }}>
+      <m.div
+        className={`whitespace-nowrap font-game ${motionByTone.size}`}
+        style={{ color, WebkitTextStroke: '2px #1d2430' }}
+        initial={motionByTone.initial}
+        animate={motionByTone.animate}
+        transition={{ duration: 1.2, times: [0, 0.16, 0.55, 1], ease: 'easeOut' }}
+      >
+        {f.text}
+      </m.div>
     </div>
   );
 }
