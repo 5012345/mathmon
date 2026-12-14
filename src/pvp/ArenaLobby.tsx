@@ -90,7 +90,7 @@ export default function ArenaLobby() {
           <div>
             <h2 className="font-game text-3xl text-red-600">아레나 섬 · PvP</h2>
             <p className="text-sm text-slate-500">
-              전적 {played}전 {wins}승 · 둘 다 맞히면 먼저 맞힌 쪽 120%, 오답·시간 초과 50%
+              전적 {played}전 {wins}승 · 연속으로 맞히면 120%, 오답·시간 초과 50%
             </p>
           </div>
           <div className="flex gap-2">

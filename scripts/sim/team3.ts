@@ -30,8 +30,8 @@ function battle(A: Monster[], B: Monster[], p: number): number {
     if (sa) a = wantA;
     if (sb) b = wantB;
     const ca = !sa && rnd() < p, cb = !sb && rnd() < p, aFirst = rnd() < 0.5;
-    const va = sa ? 'switch' : !ca ? 'wrong' : cb && aFirst ? 'first' : 'correct';
-    const vb = sb ? 'switch' : !cb ? 'wrong' : ca && !aFirst ? 'first' : 'correct';
+    const va = sa ? 'switch' : !ca ? 'wrong' : cb && aFirst ? 'streak' : 'correct';
+    const vb = sb ? 'switch' : !cb ? 'wrong' : ca && !aFirst ? 'streak' : 'correct';
     const da = attackDamage(A[a], B[b], va, LV), db = attackDamage(B[b], A[a], vb, LV);
     hpB[b] = Math.max(0, hpB[b] - da);
     hpA[a] = Math.max(0, hpA[a] - db);

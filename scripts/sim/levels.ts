@@ -10,8 +10,8 @@ function duel(a: Monster, la: number, b: Monster, lb: number, p: number) {
   let ha = maxHp(a, la), hb = maxHp(b, lb);
   for (let t = 0; t < 80 && ha > 0 && hb > 0; t++) {
     const ca = r() < p, cb = r() < p, f = r() < 0.5;
-    hb -= attackDamage(a, b, !ca ? 'wrong' : cb && f ? 'first' : 'correct', la);
-    ha -= attackDamage(b, a, !cb ? 'wrong' : ca && !f ? 'first' : 'correct', lb);
+    hb -= attackDamage(a, b, !ca ? 'wrong' : cb && f ? 'streak' : 'correct', la);
+    ha -= attackDamage(b, a, !cb ? 'wrong' : ca && !f ? 'streak' : 'correct', lb);
   }
   return ha > 0 && hb <= 0 ? 1 : ha <= 0 && hb <= 0 ? 0.5 : 0;
 }
@@ -51,8 +51,8 @@ export function team(base: number, d: number, p: number, N = 40000) {
       if (sa) a = wa;
       if (sb) b = wb;
       const ca = !sa && r() < p, cb = !sb && r() < p, f = r() < 0.5;
-      const va = sa ? 'switch' : !ca ? 'wrong' : cb && f ? 'first' : 'correct';
-      const vb = sb ? 'switch' : !cb ? 'wrong' : ca && !f ? 'first' : 'correct';
+      const va = sa ? 'switch' : !ca ? 'wrong' : cb && f ? 'streak' : 'correct';
+      const vb = sb ? 'switch' : !cb ? 'wrong' : ca && !f ? 'streak' : 'correct';
       const da = attackDamage(A[a], B[b], va, LA), db = attackDamage(B[b], A[a], vb, LB);
       hB[b] = Math.max(0, hB[b] - da); hA[a] = Math.max(0, hA[a] - db);
       if (hA[a] === 0) a = best(A, hA, LA, B[b], LB);

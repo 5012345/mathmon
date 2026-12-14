@@ -25,7 +25,7 @@ const TWEAK: Record<string, [number, number, number, number]> = {
 };
 if (args.tweak) for (const m of MONSTERS) if (TWEAK[m.id]) { const [hp, atk, def, spd] = TWEAK[m.id]; m.stats = { hp, atk, def, spd }; }
 for (const m of MONSTERS) { const t = m.stats.hp + m.stats.atk + m.stats.def + m.stats.spd; if (t !== GRADE[m.grade].statTotal) throw new Error(`${m.name} 합계 ${t}`); }
-const RATE = { first: 1.2, correct: 1, wrong: 0.5 } as const;
+const RATE = { streak: 1.2, correct: 1, wrong: 0.5 } as const;
 const defMul = (r: Rule, d: Monster) => (r.useDef ? 1 + (r.defNeutral - d.stats.def) / r.defSlope : 1);
 // 속도: 상대보다 빠르면 속도 차 1마다 spdPer 만큼 데미지 증가 (최대 spdCap)
 const spdMul = (r: Rule, a: Monster, d: Monster) => (r.spdPer ? 1 + Math.min(r.spdCap ?? 0, Math.max(0, (a.stats.spd - d.stats.spd) * r.spdPer)) : 1);
@@ -71,8 +71,8 @@ function duel(r: Rule, a: Monster, b: Monster, p: number, N = 400) {
     let ha = maxHp(a, 5), hb = maxHp(b, 5);
     for (let t = 0; t < 60 && ha > 0 && hb > 0; t++) {
       const ca = rnd() < p, cb = rnd() < p;
-      const va = !ca ? 'wrong' : cb && rnd() < 0.5 ? 'first' : 'correct';
-      const vb = !cb ? 'wrong' : ca && va !== 'first' ? 'first' : 'correct';
+      const va = !ca ? 'wrong' : cb && rnd() < 0.5 ? 'streak' : 'correct';
+      const vb = !cb ? 'wrong' : ca && va !== 'streak' ? 'streak' : 'correct';
       const da = atk(r, a, b, va, 5), db = atk(r, b, a, vb, 5);
       if (r.pvpOrder && a.stats.spd !== b.stats.spd) {
         if (a.stats.spd > b.stats.spd) { hb -= da; if (hb > 0) ha -= db; }

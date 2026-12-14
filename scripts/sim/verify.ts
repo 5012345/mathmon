@@ -19,8 +19,8 @@ function pairs(p: number) {
         let ha = maxHp(a, 5), hb = maxHp(b, 5);
         for (let t = 0; t < 60 && ha > 0 && hb > 0; t++) {
           const ca = r() < p, cb = r() < p, f = r() < 0.5;
-          hb -= attackDamage(a, b, !ca ? 'wrong' : cb && f ? 'first' : 'correct', 5);
-          ha -= attackDamage(b, a, !cb ? 'wrong' : ca && !f ? 'first' : 'correct', 5);
+          hb -= attackDamage(a, b, !ca ? 'wrong' : cb && f ? 'streak' : 'correct', 5);
+          ha -= attackDamage(b, a, !cb ? 'wrong' : ca && !f ? 'streak' : 'correct', 5);
         }
         w += ha > 0 && hb <= 0 ? 1 : ha <= 0 && hb <= 0 ? 0.5 : 0;
       }

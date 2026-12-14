@@ -90,10 +90,10 @@ export const isWeakAgainst = (me: Attr, enemy: Attr): boolean => STRONG_AGAINST[
 
 // ---- 판정 ----
 
-export type Verdict = 'first' | 'correct' | 'wrong' | 'switch'; // 먼저 정답(PvP) · 정답 · 오답/시간 초과 · 몬스터 교체(공격 없음)
+export type Verdict = 'streak' | 'correct' | 'wrong' | 'switch'; // 연속 정답(PvP) · 정답 · 오답/시간 초과 · 몬스터 교체(공격 없음)
 
 export const VERDICT_RATE: Record<Verdict, number> = {
-  first: 1.2,
+  streak: 1.2,
   correct: 1.0,
   wrong: 0.5,
   switch: 0,

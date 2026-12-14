@@ -18,7 +18,7 @@ export const WIN_CUBES = 3;
 export const PLAY_CUBES = 1;
 const WAIT_GRACE = 20; // 내 답을 낸 뒤 상대가 이만큼(초) 더 답이 없으면 기권승을 고를 수 있다
 
-const VERDICT_TEXT: Record<Verdict, string> = { first: '먼저 정답! 120%', correct: '정답 100%', wrong: '오답 50%', switch: '몬스터 변경' };
+const VERDICT_TEXT: Record<Verdict, string> = { streak: '연속 정답! 120%', correct: '정답 100%', wrong: '오답 50%', switch: '몬스터 변경' };
 export const WIN_EXP = 20;
 export const PLAY_EXP = 8;
 
@@ -267,7 +267,7 @@ export default function PvpBattle() {
                 <span className="rounded-full px-2 py-0.5 text-xs font-bold text-white" style={{ background: ATTR_COLOR[problem.attr] }}>
                   {problem.attr}
                 </span>
-                {ATTR_UNIT[problem.attr]} · 난이도 {problem.level} · 먼저 맞히면 120%
+                {ATTR_UNIT[problem.attr]} · 난이도 {problem.level} · {st.streak[me.uid] ? <b className="text-orange-600">🔥 연속 정답 도전! 맞히면 120%</b> : '연속으로 맞히면 120%'}
               </div>
               {problem.fig && <div className="mb-1 text-sm font-bold text-sky-700">{FIGURE_HINT}</div>}
               <div className="text-xl text-slate-900 sm:text-2xl">

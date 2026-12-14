@@ -216,7 +216,7 @@ function MapTab() {
       </Card>
       <Card title="아레나 섬">
         <p>도감에 서로 다른 몬스터 {ARENA_MIN_KINDS}종류 이상을 모으고, 선생님이 아레나를 열면 친구와 대전할 수 있어요.</p>
-        <p>둘 다 맞히면 먼저 맞힌 쪽 {pct(VERDICT_RATE.first)}! 빠르고 정확하게 풀어요.</p>
+        <p>앞 라운드에 이어 연속으로 맞히면 {pct(VERDICT_RATE.streak)}! 서두르지 말고 정확하게 풀어요.</p>
       </Card>
       <p className="text-base text-slate-600">선생님이 켠 단원의 몬스터만 나와요. 화면 왼쪽 위에서 지금 나오는 속성을 볼 수 있어요.</p>
     </div>

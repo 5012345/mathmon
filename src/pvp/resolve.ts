@@ -1,8 +1,8 @@
 // PvP 판정: 두 기기가 같은 대전 기록(MatchDoc)으로 같은 결과를 계산한다. 서버가 따로 판정하지 않는다.
 //
 // 매 라운드 두 학생이 동시에 각자 상대 몬스터 속성의 문제를 푼다.
-//   둘 다 맞히면: 먼저 맞힌 쪽 120%, 늦게 맞힌 쪽 100%
-//   한쪽만 맞히면: 맞힌 쪽 100%
+//   정답 100%. 바로 앞 라운드에 이어 연속으로 맞히면 120% (연속 정답)
+//   (몬스터 변경 라운드는 연속을 끊지도 잇지도 않는다)
 //   오답·시간 초과: 50%
 // 두 공격은 동시에 들어간다. 몬스터 3마리가 모두 쓰러지면 진다. 동시에 모두 쓰러지면 무승부.
 // 문제 대신 '몬스터 변경'을 고르면 그 라운드는 공격하지 않고 몬스터만 바뀐다 (상대 공격은 새 몬스터가 받는다).
@@ -43,6 +43,7 @@ export interface MatchState {
   finished: boolean;
   winner: string | null; // uid, 무승부 null
   forfeit: boolean;
+  streak: Record<string, boolean>; // 바로 앞에 푼 라운드를 맞혔는가 → 이번에 맞히면 120%
 }
 
 export function matchIdFor(a: string, b: string, stamp: number): string {
@@ -70,7 +71,7 @@ export function resolveMatch(doc: MatchDoc | null): MatchState {
     s.max = s.team.map((m) => maxHp(m, s.blv));
     s.hp = [...s.max];
   }
-  const state: MatchState = { ready: sides.length === 2 && sides.every((s) => s.team.length > 0), sides, round: 1, logs: [], finished: false, winner: null, forfeit: false };
+  const state: MatchState = { ready: sides.length === 2 && sides.every((s) => s.team.length > 0), sides, round: 1, logs: [], finished: false, winner: null, forfeit: false, streak: {} };
   if (!state.ready) return state;
 
   const status = doc?.status ?? 'active';
@@ -103,8 +104,11 @@ export function resolveMatch(doc: MatchDoc | null): MatchState {
     const cb = !sb && !!eb.correct;
     const ma = ea.ms ?? Infinity;
     const mb = eb.ms ?? Infinity;
-    verdict[A.uid] = sa ? 'switch' : !ca ? 'wrong' : cb && ma < mb ? 'first' : 'correct';
-    verdict[B.uid] = sb ? 'switch' : !cb ? 'wrong' : ca && mb < ma ? 'first' : 'correct';
+    const st = state.streak;
+    verdict[A.uid] = sa ? 'switch' : !ca ? 'wrong' : st[A.uid] ? 'streak' : 'correct';
+    verdict[B.uid] = sb ? 'switch' : !cb ? 'wrong' : st[B.uid] ? 'streak' : 'correct';
+    if (!sa) st[A.uid] = ca;
+    if (!sb) st[B.uid] = cb;
 
     const monA = A.team[A.active];
     const monB = B.team[B.active];

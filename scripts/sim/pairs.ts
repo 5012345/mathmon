@@ -12,8 +12,8 @@ function duel(a: Monster, b: Monster) {
       t++;
       const ca = rnd() < P, cb = rnd() < P;
       const aFirst = rnd() < 0.5;
-      const va = !ca ? 'wrong' : cb && aFirst ? 'first' : 'correct';
-      const vb = !cb ? 'wrong' : ca && !aFirst ? 'first' : 'correct';
+      const va = !ca ? 'wrong' : cb && aFirst ? 'streak' : 'correct';
+      const vb = !cb ? 'wrong' : ca && !aFirst ? 'streak' : 'correct';
       const da = attackDamage(a, b, va, LV), db = attackDamage(b, a, vb, LV);
       hb -= da; ha -= db; // 동시에 들어간다 (resolve.ts 와 같음)
     }
