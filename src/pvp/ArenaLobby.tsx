@@ -5,7 +5,7 @@ import { sessionBackend } from '../net/session';
 import type { QueueEntry } from '../net/backend';
 import MonsterSprite from '../ui/MonsterSprite';
 import { josa } from '../ui/josa';
-import { TEAM_SIZE, matchIdFor, resolveMatch } from './resolve';
+import { TEAM_SIZE, matchIdFor, resolveMatch, PVP_RULE } from './resolve';
 import ArenaRules from './ArenaRules';
 
 /** 아레나 대기실: 몬스터 3마리 고르기 → 대기열 → 짝이 정해지면 대전 시작 */
@@ -59,7 +59,7 @@ export default function ArenaLobby() {
     if (matchRef.current === mid) return;
     matchRef.current = mid;
     setPartner(p[1].name);
-    be.matchSetPlayer(room, mid, { name, team: team.map((t) => ({ id: t.monster.id, lv: t.lv })) }).catch(() => {});
+    be.matchSetPlayer(room, mid, { name, team: team.map((t) => ({ id: t.monster.id, lv: t.lv })), rule: PVP_RULE }).catch(() => {});
     let done = false;
     let off: (() => void) | null = null;
     const stop = () => {

@@ -64,6 +64,7 @@ export interface TeamSlot {
 export interface MatchPlayer {
   name: string;
   team: (TeamSlot | string)[]; // 몬스터 3마리 (예전 기록은 id 문자열)
+  rule?: number; // 판정 규칙 번호 (pvp/resolve.ts PVP_RULE). 없으면 옛 화면
 }
 
 /** 섬 위 다른 참가자 위치 */

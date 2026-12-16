@@ -12,7 +12,7 @@ import DigitalClock, { TIMED_LIMIT } from '../ui/DigitalClock';
 import MonsterSprite from '../ui/MonsterSprite';
 import { InfoCard, SwitchPanel } from '../ui/Battle';
 import { josa } from '../ui/josa';
-import { resolveMatch, roundLevel, type RoundLog, type Side } from './resolve';
+import { PVP_RULE, resolveMatch, roundLevel, type RoundLog, type Side } from './resolve';
 
 export const WIN_CUBES = 3;
 export const PLAY_CUBES = 1;
@@ -58,6 +58,8 @@ export default function PvpBattle() {
   const myUid = be?.uid ?? '';
   const me = st.sides.find((s) => s.uid === myUid);
   const opp = st.sides.find((s) => s.uid !== myUid);
+  // 상대가 옛 화면이면 판정이 서로 달라지므로 시작하지 않는다
+  const stale = !!opp && doc?.players?.[opp.uid]?.rule !== PVP_RULE;
   const round = st.round;
   const roundDoc = doc?.rounds?.[`r${round}`] ?? {};
   const bothReady = !!me && !!opp && !!roundDoc[me.uid]?.ready && !!roundDoc[opp.uid]?.ready;
@@ -78,10 +80,10 @@ export default function PvpBattle() {
 
   // 다음 라운드 준비 신호
   useEffect(() => {
-    if (!be || !room || !matchId || !me || st.finished || showLog) return;
+    if (!be || !room || !matchId || !me || stale || st.finished || showLog) return;
     if (!roundDoc[me.uid]?.ready) be.matchSetRound(room, matchId, round, { ready: true }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round, st.finished, showLog, me?.uid]);
+  }, [round, st.finished, showLog, me?.uid, stale]);
 
   // 둘 다 준비되면 문제를 낸다 (내 문제는 상대 몬스터의 속성)
   useEffect(() => {
@@ -153,7 +155,7 @@ export default function PvpBattle() {
 
   // 끝나면 보상과 결과 기록 (한 번만)
   useEffect(() => {
-    if (!st.finished || rewarded.current || !me || !opp || !be || !room || !matchId) return;
+    if (!st.finished || stale || rewarded.current || !me || !opp || !be || !room || !matchId) return;
     rewarded.current = true;
     const won = st.winner === me.uid;
     setState((s) => ({ pvpPlayed: (s.pvpPlayed ?? 0) + 1, pvpWins: (s.pvpWins ?? 0) + (won ? 1 : 0), cubes: s.cubes + (won ? WIN_CUBES : PLAY_CUBES) }));
@@ -185,6 +187,19 @@ export default function PvpBattle() {
     return (
       <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-900/60 font-game text-3xl text-white">
         대전 준비 중…
+      </div>
+    );
+  }
+
+  if (stale) {
+    return (
+      <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-5 bg-slate-900/70 p-6 text-center">
+        <p className="max-w-xl rounded-3xl border-4 border-slate-800 bg-white px-6 py-5 font-game text-2xl leading-snug text-slate-900">
+          {josa(opp.name, '과', '와')}는 게임 화면의 버전이 달라요. 두 사람 모두 새로고침한 뒤 다시 대전해 주세요.
+        </p>
+        <button onClick={leave} className="min-h-14 rounded-2xl bg-orange-500 px-8 font-game text-2xl text-white">
+          섬으로 돌아가기
+        </button>
       </div>
     );
   }

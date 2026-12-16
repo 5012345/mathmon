@@ -13,6 +13,10 @@ import type { MatchDoc, TeamSlot } from '../net/backend';
 
 export const TEAM_SIZE = 3;
 
+/** 판정 규칙 번호. 판정은 각 기기가 따로 계산하므로, 번호가 다른 화면끼리는 대전하지 않는다.
+ *  판정(resolveMatch)이나 데미지 규칙을 바꾸면 1 올린다. (2 = 연속 정답 120%) */
+export const PVP_RULE = 2;
+
 /** 라운드별 문제 난이도: 1~2라운드 1단계, 3~4라운드 2단계, 그 뒤 3단계 */
 export const roundLevel = (round: number): 1 | 2 | 3 => (round <= 2 ? 1 : round <= 4 ? 2 : 3);
 
